@@ -1,0 +1,117 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+import { spawnSync } from 'node:child_process'
+import engine from '../public/compare.js'
+const before = 'examples/before.json',
+  after = 'examples/after.json'
+const read = (f) => engine.parse(readFileSync(f))
+const a = read(before),
+  b = read(after)
+const edit = (fn) => {
+  const x = structuredClone(a)
+  fn(x.runs[0], x)
+  return x
+}
+const diff = (x) => engine.compare(a, x).summary
+test('match reordered runs and keep language boundaries', () => {
+  const x = edit((r, d) => d.runs.reverse())
+  assert.equal(diff(x).counts.retained, 19)
+  assert.equal(diff(b).counts.absent, 19)
+  assert.equal(engine.compare(b, a).summary.counts.added, 19)
+})
+test('unchanged total reveals selector substitution', () => {
+  const s = diff(edit((r) => (r.issues[0].selector = '#other')))
+  assert.deepEqual(s.counts, { added: 1, absent: 1, retained: 18, changed: 0, raised: 0 })
+  assert.equal(s.exit, 1)
+})
+test('duplicates and severity pairing independent of order', () => {
+  const x = edit((r) => r.issues.push({ ...r.issues[0], severity: 'Low' }))
+  const y = structuredClone(x)
+  y.runs[0].issues.at(-1).severity = 'Critical'
+  y.runs[0].issues.reverse()
+  assert.equal(diff(x).counts.added, 1)
+  assert.equal(engine.compare(x, y).summary.counts.raised, 1)
+  assert.equal(engine.compare(y, x).summary.exit, 2)
+})
+test('confidence and limited evidence need review', () => {
+  for (const fn of [
+    (r) => (r.issues[0].confidence = 'different'),
+    (r) => r.warnings.push('check'),
+    (r) => (r.status = 'Completed with limitations'),
+    (r) => (r.language = 'de'),
+  ])
+    assert.equal(diff(edit(fn)).exit, 2)
+})
+test('reject malformed, private, incomplete, incompatible or truncated evidence', () => {
+  for (const fn of [
+    (r, d) => (d.version = '1'),
+    (r, d) => (d.cancelled = true),
+    (r, d) => (d.privateSummary = true),
+    (r, d) => d.runs.pop(),
+    (r, d) => (d.runs[1] = r),
+    (r) => (r.issues = []),
+    (r) => (r.status = 'Partially rendered'),
+    (r) => (r.omittedCount = 1),
+    (r) => (r.ignored = 1),
+    (r) => (r.contentChanged = true),
+    (r) => (r.issues[0].rule = 'limit'),
+    (r) => (r.settings.spacing = true),
+    (r) => (r.settings.future = true),
+    (r) => r.width++,
+    (r) => (r.lang = 'de'),
+    (r) => (r.issues[0].selector = null),
+    (r) => (r.issues = Array(501).fill(r.issues[0])),
+  ])
+    assert.throws(() => diff(edit(fn)), undefined, String(fn))
+})
+test('web redirects and requested page identity both matter', () => {
+  const x = edit((r) =>
+    Object.assign(r, {
+      source: 'web',
+      url: 'https://example.org/private',
+      finalUrl: 'https://example.org/login',
+    }),
+  )
+  for (const field of ['finalUrl', 'url']) {
+    const y = structuredClone(x)
+    y.runs[0][field] += '/'
+    assert.throws(() => engine.compare(x, y))
+  }
+  assert.doesNotMatch(JSON.stringify(engine.compare(x, x).summary), /example.org/)
+})
+test('snapshot confirmation is required and never passes automatically', () => {
+  const x = edit((r) => (r.source = 'snapshot'))
+  assert.throws(() => engine.compare(x, x))
+  assert.equal(engine.compare(x, x, { sameView: true }).summary.exit, 2)
+})
+test('input byte and encoding limits', () => {
+  for (const v of [Buffer.from([255]), Buffer.from('{'), { byteLength: engine.maxBytes + 1 }])
+    assert.throws(() => engine.parse(v))
+})
+test('CLI produces machine-readable statuses without paths', () => {
+  for (const [l, r, n] of [
+    [before, after, 0],
+    [after, before, 1],
+    [before, 'PRIVATE-404.json', 2],
+    [before, 'package.json', 2],
+  ]) {
+    const p = spawnSync(process.execPath, ['scripts/compare.mjs', l, r], { encoding: 'utf8' })
+    assert.equal(p.status, n)
+    assert.equal(JSON.parse(p.stdout).exit, n)
+    assert.doesNotMatch(p.stdout, /PRIVATE|\.json|#action/)
+  }
+})
+
+test('the distributed comparison matches its sources and fixtures', () => {
+  const check = spawnSync(process.execPath, ['scripts/build-compare.mjs', '--check'], {
+    encoding: 'utf8',
+  })
+  assert.equal(check.status, 0, check.stderr)
+})
+
+test('Tamil and English deltas stay separate when reversing the sample', () => {
+  const result = engine.compare(b, a)
+  assert.equal(result.rows.filter((row) => row.run.lang === 'ta' && row.state === 'added').length, 10)
+  assert.equal(result.rows.filter((row) => row.run.lang === 'en' && row.state === 'added').length, 9)
+})

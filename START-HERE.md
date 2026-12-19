@@ -4,6 +4,8 @@ Find cut-off translations and accessibility issues on the same screen. No accoun
 
 **Just exploring?** Open [the example report](docs/Prism-Report.html) directly in Brave. This shows a saved checkout test. To run a new scan, use the steps below.
 
+**Compare two scans without installing anything.** Open dist/Prism-Compare.html in a recent desktop Chromium browser. Choose Reverse order and try the Tamil filter. See [Compare](COMPARE.md) for supported JSON exports.
+
 ## Windows
 
 1. Install [Node.js](https://nodejs.org/) with npm. Use Node 24 or a compatible version from 22 onward.

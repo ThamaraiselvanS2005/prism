@@ -1,0 +1,759 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Compare reports · Prism 0.5.0-beta.2</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; connect-src 'none'"><style>* {
+  box-sizing: border-box;
+}
+[hidden] {
+  display: none !important;
+}
+body {
+  margin: 0;
+  font:
+    16px/1.5 system-ui,
+    sans-serif;
+  color: #1c2543;
+  background: #f5f7fc;
+}
+.wrap {
+  margin: auto;
+  width: min(1020px, 92%);
+}
+header {
+  border-bottom: 1px solid #dae0eb;
+  background: white;
+}
+header div,
+header strong,
+.buttons,
+.heading {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+header div {
+  padding: 18px 0;
+  color: #505c78;
+  font-size: 0.91rem;
+}
+header strong {
+  font-size: 1.4rem;
+  color: #161f40;
+  gap: 8px;
+}
+.badge {
+  margin-left: auto;
+  border-radius: 1rem;
+  padding: 4px 12px;
+  background: #e1f6ed;
+  color: #135942;
+  font-weight: 600;
+}
+main {
+  padding: 36px 0 60px;
+}
+h1,
+h2,
+h3,
+p {
+  margin: 0 0 10px;
+}
+h1 {
+  font-size: clamp(1.7rem, 4vw, 2.35rem);
+  letter-spacing: -0.036em;
+  line-height: 1.2;
+}
+h2 {
+  margin: 0 auto 0 0;
+  font-size: 1.28rem;
+}
+h3 {
+  font-size: 1.1rem;
+}
+p,
+.hint {
+  color: #47546e;
+}
+.hint,
+#showing {
+  font-size: 0.88rem;
+  margin: 12px 0 0;
+}
+.card,
+#stats {
+  background: white;
+  border-radius: 16px;
+  border: 1px solid #d7deed;
+  padding: clamp(14px, 3vw, 24px);
+  margin: 16px 0;
+}
+.pair,
+.filters,
+#stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+label,
+button,
+summary {
+  font-weight: 600;
+  font-size: 0.94rem;
+}
+button,
+select,
+input {
+  font: inherit;
+  color: inherit;
+  background: white;
+  max-width: 100%;
+  padding: 9px 14px;
+  min-height: 44px;
+  border: 1px solid #a5afc5;
+  border-radius: 9px;
+}
+button,
+summary,
+select,
+input[type='file'] {
+  cursor: pointer;
+}
+select,
+input:not([type='checkbox']) {
+  display: block;
+  width: 100%;
+  margin-top: 5px;
+  font-weight: 400;
+}
+input[type='file'] {
+  padding: 8px;
+  background: #f7f9ff;
+  border: 1px dashed #94a2c3;
+}
+input::file-selector-button {
+  padding: 6px 12px;
+  margin-right: 12px;
+  border: 1px solid #bac6e0;
+  border-radius: 6px;
+  background: white;
+  color: #26368a;
+  cursor: pointer;
+  font-weight: 600;
+}
+input[type='checkbox'] {
+  min-height: 0;
+  width: 19px;
+  height: 19px;
+  vertical-align: middle;
+}
+button {
+  font-size: 0.92rem;
+  color: #26368a;
+  font-weight: 600;
+}
+.primary {
+  background: #3548cf;
+  color: white;
+  border-color: #3548cf;
+}
+button:hover:not(:disabled) {
+  background: #e9edff;
+  color: #182878;
+}
+button:disabled {
+  color: #68718a;
+  background: #eef1f8;
+  cursor: default;
+}
+:focus-visible {
+  outline: 3px solid #8c3fb5;
+  outline-offset: 3px;
+}
+summary {
+  color: #3041aa;
+  padding: 12px 0;
+}
+details {
+  margin: 4px 0 8px;
+}
+#error,
+#notice:not(:empty) {
+  padding: 13px 18px;
+  border-radius: 10px;
+  margin: 20px 0;
+  color: #194e48;
+  background: #def4ee;
+}
+#error,
+#notice.review {
+  color: #774011;
+  background: #fff0d8;
+}
+#stats {
+  grid-template-columns: repeat(5, 1fr);
+  color: #47546e;
+  font-size: 0.9rem;
+}
+#stats b {
+  display: block;
+  font-size: 1.65rem;
+  color: #26368a;
+  font-variant-numeric: tabular-nums;
+}
+.track {
+  height: 7px;
+  background: #8491ad;
+  border-radius: 6px;
+  margin: 3px 0;
+}
+.track + div {
+  background: #394bdd;
+}
+.bar,
+.entry {
+  display: grid;
+  grid-template-columns: 2fr 3fr 1fr;
+  gap: 14px;
+  align-items: center;
+  font-size: 0.92rem;
+  padding: 10px 0;
+  border-top: 1px solid #edf0f6;
+}
+.bar b {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.filters {
+  grid-template-columns: 1fr 1fr 1.5fr;
+}
+.entry {
+  grid-template-columns: 1fr 2fr 1.45fr;
+  min-height: 72px;
+}
+.entry strong {
+  color: #303e92;
+}
+.entry code {
+  display: block;
+  font-size: 0.9rem;
+  color: #44516e;
+  unicode-bidi: isolate;
+  overflow-wrap: anywhere;
+}
+.entry small {
+  display: block;
+  color: #47546e;
+  font-size: 0.86rem;
+}
+#list {
+  margin: 10px 0 16px;
+}
+@media (max-width: 680px) {
+  .pair,
+  .filters,
+  .entry {
+    grid-template-columns: 1fr;
+  }
+  .entry {
+    gap: 4px;
+  }
+  .bar {
+    grid-template-columns: 1fr auto;
+  }
+  .bar > div {
+    grid-column: 1/-1;
+    grid-row: 2;
+  }
+  .bar {
+    gap: 3px;
+  }
+  #stats {
+    grid-template-columns: 1fr 1fr;
+  }
+  header span:not(.badge) {
+    display: none;
+  }
+  .heading h2 {
+    width: 100%;
+  }
+  .buttons {
+    gap: 8px;
+  }
+  main {
+    padding-top: 24px;
+  }
+}
+</style>
+
+
+
+</head>
+<body>
+<header><div class="wrap"><strong><svg aria-hidden="true" width="31" height="28" viewBox="0 0 36 32"><path fill="#394bdd" d="M18 0 36 32H0Z"/><path fill="#929fff" d="M18 0 23 32H0Z"/><path fill="#2434b7" d="M18 0 5 32H10Z"/></svg>Prism</strong><span>Report comparison</span><span class="badge">Local only</span></div></header>
+<main class="wrap">
+<h1>What changed between scans?</h1>
+<p>Compare two Prism JSON exports from the same interface. Files stay in this tab.</p>
+<section class="card" aria-label="Choose reports">
+<div class="pair">
+<label for="before">Before<input id="before" type="file" accept=".json,application/json"></label>
+<label for="after">After<input id="after" type="file" accept=".json,application/json"></label>
+</div>
+<details id="guide"><summary>Which exports can I use?</summary>
+<p>Use matching versions, languages, checks, text settings and screen sizes. Select Export JSON with private summary off. You can omit screenshots. Maximum 24 MiB per file. Only open reports you trust.</p>
+<p>For a website, match both the requested and final URLs. For offline HTML snapshots, verify the same view below. A snapshot always needs manual review.</p>
+<label><input id="same" type="checkbox"> I checked that both HTML snapshots show the same view.</label>
+</details>
+<div class="buttons"><button id="compare" class="primary">Compare files</button><button id="sample">Load example</button><button id="clear">Clear</button></div>
+</section>
+<p role="alert" id="error" hidden></p>
+<div id="notice" role="status"></div>
+<section id="result" hidden aria-labelledby="resultTitle">
+<div class="heading"><h2 id="resultTitle">Comparison</h2><button id="swap">Reverse order</button><button id="save">Save counts</button></div>
+<div id="stats"></div>
+<div class="card"><h3>Findings by run</h3>
+<div id="bars"></div>
+<p class="hint">Each bar uses the same scale. Before is grey, after is blue. Counts include repeated findings.</p></div>
+<div class="card">
+<h3>Inspect findings</h3>
+<p>“No longer seen” can mean the selector changed. Verify the original screenshots before declaring a fix.</p>
+<div class="filters">
+<label>Status<select id="filter"><option value="">All changes</option><option value="added">New</option><option value="raised">Higher severity</option><option value="changed">Other changes</option><option value="retained">Still present</option><option value="absent">No longer seen</option></select></label>
+<label>Language<select id="locale"></select></label>
+<label>Rule or selector<input type="search" id="find" maxlength="256" autocomplete="off" spellcheck="false"></label></div>
+<p id="showing" role="status"></p>
+<div id="list"></div><div class="buttons"><button id="prev">Previous</button><button id="next">Next</button></div></div>
+<p class="hint">Save counts covers all runs regardless of filters. It excludes page addresses, selectors, screenshots and file names. It includes languages, viewport dimensions and totals. Comparisons cannot certify accessibility.</p>
+</section>
+</main><script>// Shared pure comparison engine. Never copy report content into the public summary.
+const PrismCompare = (() => {
+  const maxBytes = 24 * 1024 * 1024
+  const levels = ['Needs review', 'Low', 'Medium', 'High', 'Critical']
+  const langs = 'en ta de ar hi ml te kn fr es ja zh'.split(' ')
+  const obj = (x) => x !== null && typeof x === 'object' && !Array.isArray(x)
+  const str = (v, n) => typeof v === 'string' && v.length <= n && v.trim().length > 0
+  const check = (
+    ok,
+    msg = 'Unexpected report structure. Use an unedited full Prism JSON export.',
+  ) => {
+    if (!ok) throw Error(msg)
+  }
+  const integer = (v, min, max) => Number.isInteger(v) && v >= min && v <= max
+  const pack = JSON.stringify
+  function parse(bytes) {
+    check(
+      bytes.byteLength <= maxBytes,
+      'Each report must be 24 MiB or smaller. Export without screenshots.',
+    )
+    try {
+      return JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(bytes))
+    } catch {
+      throw Error('Expected a UTF-8 JSON report.')
+    }
+  }
+  function key(run, sameView) {
+    const { lang, width, height, source, settings: s, variant = 'Single' } = run
+    check(langs.includes(lang) && integer(width, 320, 1920) && integer(height, 480, 1200))
+    check(['Original', 'Adjusted', 'Single'].includes(variant) && obj(s))
+    const {
+      scale,
+      expansion,
+      layout,
+      accessibility,
+      keyboard = false,
+      spacing,
+      rtl,
+      focusLimit = 16,
+      fontLimit = 8,
+    } = s
+    check(
+      [100, 150, 200].includes(scale) &&
+        integer(expansion, 0, 100) &&
+        [layout, accessibility, keyboard, spacing, rtl].every((v) => typeof v === 'boolean') &&
+        (layout || accessibility),
+    )
+    check([8, 16, 32, 48].includes(focusLimit) && [8, 16, 32].includes(fontLimit))
+    check(
+      Object.keys(s).every((x) =>
+        [
+          'scale',
+          'expansion',
+          'layout',
+          'accessibility',
+          'keyboard',
+          'spacing',
+          'rtl',
+          'focusLimit',
+          'fontLimit',
+        ].includes(x),
+      ),
+      'Unknown settings. Use matching supported versions.',
+    )
+    let page
+    if (['lab', 'lab-fixed'].includes(source)) {
+      check(['store', 'portfolio', 'account', 'dashboard'].includes(run.scenario))
+      page = ['example', run.scenario]
+    } else if (['demo', 'fixed'].includes(source)) page = ['example', 'booking']
+    else if (source === 'web') {
+      check(
+        str(run.url, 2048) && run.url.startsWith('https://') && str(run.finalUrl ?? run.url, 4096),
+      )
+      page = ['web', run.url, run.finalUrl ?? run.url]
+    } else {
+      check(source === 'snapshot')
+      check(
+        sameView === true,
+        'Confirm that both HTML captures represent the same view. Snapshots lack a stable page address.',
+      )
+      page = ['snapshot']
+    }
+    return pack([
+      page,
+      lang,
+      width,
+      height,
+      variant,
+      scale,
+      expansion,
+      layout,
+      accessibility,
+      keyboard,
+      spacing,
+      rtl,
+      focusLimit,
+      fontLimit,
+    ])
+  }
+  function index(report, sameView) {
+    check(obj(report) && report.version === '0.5.0', 'Use a Prism 0.5.0 report.')
+    check(
+      !report.privateSummary,
+      'Private summaries replace selectors. Export JSON with screenshots omitted and private summary off.',
+    )
+    check(
+      report.cancelled === false &&
+        integer(report.planned, 1, 12) &&
+        Array.isArray(report.runs) &&
+        report.runs.length === report.planned,
+      'Cancelled or missing runs. Repeat the full scan.',
+    )
+    const map = new Map()
+    for (const r of report.runs) {
+      check(
+        obj(r) &&
+          ['Completed', 'Completed with limitations'].includes(r.status) &&
+          !r.error &&
+          !r.omittedCount &&
+          !r.ignored &&
+          !r.contentChanged,
+        'Incomplete evidence. Check the source captures and repeat the scan.',
+      )
+      check(
+        Array.isArray(r.issues) &&
+          r.issues.length <= 500 &&
+          Array.isArray(r.warnings) &&
+          r.warnings.every((x) => str(x, 2048)),
+      )
+      check(integer(r.failed, 0, 100000) && (!r.failed || r.issues.length > 0))
+      const id = key(r, sameView)
+      check(!map.has(id), 'Duplicate run. Keep only one run per test condition.')
+      for (const i of r.issues) {
+        check(
+          obj(i) &&
+            str(i.rule, 128) &&
+            str(i.category, 128) &&
+            str(i.selector, 2048) &&
+            levels.includes(i.severity) &&
+            str(i.confidence, 64),
+        )
+        check(i.rule !== 'limit', 'Findings were truncated. Repeat with a smaller page.')
+      }
+      map.set(id, r)
+    }
+    return map
+  }
+  function group(issues) {
+    const groups = new Map()
+    for (const i of issues) {
+      const k = pack([i.category, i.rule, i.selector])
+      if (!groups.has(k)) groups.set(k, [])
+      groups.get(k).push(i)
+    }
+    return groups
+  }
+  // Cancel exact matches before pairing residual occurrences by descending severity.
+  function pair(left, right, emit) {
+    const a = group(left),
+      b = group(right)
+    const rank = (i) => levels.indexOf(i.severity)
+    const sort = (i, j) => rank(j) - rank(i) || i.confidence.localeCompare(j.confidence, 'en')
+    for (const k of new Set([...a.keys(), ...b.keys()])) {
+      let remaining = [...(b.get(k) || [])].sort(sort)
+      let old = []
+      for (const i of (a.get(k) || []).sort(sort)) {
+        const ix = remaining.findIndex(
+          (x) => x.severity === i.severity && x.confidence === i.confidence,
+        )
+        if (ix < 0) old.push(i)
+        else emit('retained', i, remaining.splice(ix, 1)[0])
+      }
+      for (let n = 0; n < Math.max(old.length, remaining.length); n++) {
+        const x = old[n],
+          y = remaining[n]
+        emit(!x ? 'added' : !y ? 'absent' : rank(y) > rank(x) ? 'raised' : 'changed', x, y)
+      }
+    }
+  }
+  function compare(before, after, { sameView = false } = {}) {
+    const a = index(before, sameView),
+      b = index(after, sameView)
+    check(
+      a.size === b.size && [...a.keys()].every((id) => b.has(id)),
+      'Test conditions differ. Match the page, languages, viewports, text settings and checks.',
+    )
+    const counts = { added: 0, raised: 0, changed: 0, retained: 0, absent: 0 }
+    const rows = [],
+      runs = []
+    let limited = false
+    for (const [id, x] of a) {
+      const y = b.get(id)
+      const caution =
+        [x, y].some(
+          (r) => r.status !== 'Completed' || r.warnings.length || r.source === 'snapshot',
+        ) || x.language !== y.language
+      limited ||= caution
+      const run = {
+        lang: x.lang,
+        width: x.width,
+        height: x.height,
+        scale: x.settings.scale,
+        variant: x.variant || 'Single',
+        before: x.issues.length,
+        after: y.issues.length,
+        caution,
+      }
+      runs.push(run)
+      pair(x.issues, y.issues, (state, old, now) => {
+        counts[state]++
+        const i = now || old
+        rows.push({
+          state,
+          run,
+          rule: i.rule,
+          selector: i.selector,
+          category: i.category,
+          from: old?.severity,
+          to: now?.severity,
+          confidence: i.confidence,
+          previous: old?.confidence,
+        })
+      })
+    }
+    const priority = Object.keys(counts)
+    rows.sort((x, y) => priority.indexOf(x.state) - priority.indexOf(y.state))
+    const exit = limited ? 2 : counts.added || counts.raised ? 1 : counts.changed ? 2 : 0
+    return { summary: { schema: 1, exit, limited, counts, runs }, rows }
+  }
+  return { maxBytes, parse, compare }
+})()
+if (typeof module !== 'undefined') module.exports = PrismCompare
+</script><script>const PrismSamples=[{"version":"0.5.0","planned":4,"cancelled":false,"runs":[{"lang":"en","width":360,"height":800,"variant":"Original","failed":2,"language":"en","settings":{"scale":100,"expansion":0,"layout":true,"accessibility":true,"spacing":false,"rtl":false,"keyboard":true,"focusLimit":16,"fontLimit":8},"scenario":"store","source":"lab","status":"Completed","warnings":[],"issues":[{"rule":"color-contrast","category":"Accessibility","selector":"p","severity":"High","confidence":"Confirmed"},{"rule":"label","category":"Accessibility","selector":"#qty","severity":"Critical","confidence":"Confirmed"},{"rule":"focus-indicator","category":"Accessibility","selector":"#qty","severity":"Needs review","confidence":"Potential"},{"rule":"focus-indicator","category":"Accessibility","selector":"#action","severity":"Needs review","confidence":"Potential"}]},{"lang":"en","width":360,"height":800,"variant":"Adjusted","failed":2,"language":"en","settings":{"scale":200,"expansion":0,"layout":true,"accessibility":true,"spacing":false,"rtl":false,"keyboard":true,"focusLimit":16,"fontLimit":8},"scenario":"store","source":"lab","status":"Completed","warnings":[],"issues":[{"rule":"text-clip","category":"Layout","selector":"#action","severity":"High","confidence":"Potential"},{"rule":"color-contrast","category":"Accessibility","selector":"p","severity":"High","confidence":"Confirmed"},{"rule":"label","category":"Accessibility","selector":"#qty","severity":"Critical","confidence":"Confirmed"},{"rule":"focus-indicator","category":"Accessibility","selector":"#qty","severity":"Needs review","confidence":"Potential"},{"rule":"focus-indicator","category":"Accessibility","selector":"#action","severity":"Needs review","confidence":"Potential"}]},{"lang":"ta","width":360,"height":800,"variant":"Original","failed":2,"language":"ta","settings":{"scale":100,"expansion":0,"layout":true,"accessibility":true,"spacing":false,"rtl":false,"keyboard":true,"focusLimit":16,"fontLimit":8},"scenario":"store","source":"lab","status":"Completed","warnings":[],"issues":[{"rule":"text-clip","category":"Layout","selector":"#action","severity":"High","confidence":"Potential"},{"rule":"color-contrast","category":"Accessibility","selector":"p","severity":"High","confidence":"Confirmed"},{"rule":"label","category":"Accessibility","selector":"#qty","severity":"Critical","confidence":"Confirmed"},{"rule":"focus-indicator","category":"Accessibility","selector":"#qty","severity":"Needs review","confidence":"Potential"},{"rule":"focus-indicator","category":"Accessibility","selector":"#action","severity":"Needs review","confidence":"Potential"}]},{"lang":"ta","width":360,"height":800,"variant":"Adjusted","failed":2,"language":"ta","settings":{"scale":200,"expansion":0,"layout":true,"accessibility":true,"spacing":false,"rtl":false,"keyboard":true,"focusLimit":16,"fontLimit":8},"scenario":"store","source":"lab","status":"Completed","warnings":[],"issues":[{"rule":"text-clip","category":"Layout","selector":"#action","severity":"High","confidence":"Potential"},{"rule":"color-contrast","category":"Accessibility","selector":"p","severity":"High","confidence":"Confirmed"},{"rule":"label","category":"Accessibility","selector":"#qty","severity":"Critical","confidence":"Confirmed"},{"rule":"focus-indicator","category":"Accessibility","selector":"#qty","severity":"Needs review","confidence":"Potential"},{"rule":"focus-indicator","category":"Accessibility","selector":"#action","severity":"Needs review","confidence":"Potential"}]}]},{"version":"0.5.0","planned":4,"cancelled":false,"runs":[{"lang":"en","width":360,"height":800,"variant":"Original","failed":0,"language":"en","settings":{"scale":100,"expansion":0,"layout":true,"accessibility":true,"spacing":false,"rtl":false,"keyboard":true,"focusLimit":16,"fontLimit":8},"scenario":"store","source":"lab-fixed","status":"Completed","warnings":[],"issues":[]},{"lang":"en","width":360,"height":800,"variant":"Adjusted","failed":0,"language":"en","settings":{"scale":200,"expansion":0,"layout":true,"accessibility":true,"spacing":false,"rtl":false,"keyboard":true,"focusLimit":16,"fontLimit":8},"scenario":"store","source":"lab-fixed","status":"Completed","warnings":[],"issues":[]},{"lang":"ta","width":360,"height":800,"variant":"Original","failed":0,"language":"ta","settings":{"scale":100,"expansion":0,"layout":true,"accessibility":true,"spacing":false,"rtl":false,"keyboard":true,"focusLimit":16,"fontLimit":8},"scenario":"store","source":"lab-fixed","status":"Completed","warnings":[],"issues":[]},{"lang":"ta","width":360,"height":800,"variant":"Adjusted","failed":0,"language":"ta","settings":{"scale":200,"expansion":0,"layout":true,"accessibility":true,"spacing":false,"rtl":false,"keyboard":true,"focusLimit":16,"fontLimit":8},"scenario":"store","source":"lab-fixed","status":"Completed","warnings":[],"issues":[]}]}];
+</script><script>'use strict'
+;(() => {
+  const el = (id) => document.getElementById(id)
+  const labels = {
+    added: 'New',
+    raised: 'Higher severity',
+    changed: 'Other changes',
+    retained: 'Still present',
+    absent: 'No longer seen',
+  }
+  const names = new Intl.DisplayNames(['en'], { type: 'language' })
+  let pair,
+    result,
+    page = 0,
+    epoch = 0,
+    example = false,
+    reverse = false
+  const pageSize = 20
+  function add(parent, tag, txt, cls) {
+    const e = document.createElement(tag)
+    if (cls) e.className = cls
+    e.textContent = txt
+    parent.append(e)
+    return e
+  }
+  function reset(clearFiles = false) {
+    epoch++
+    pair = result = null
+    reverse = example = false
+    el('result').hidden = el('error').hidden = true
+    for (const id of ['list', 'notice', 'error', 'locale', 'stats', 'bars', 'showing'])
+      el(id).replaceChildren()
+    el('filter').value = el('find').value = ''
+    if (clearFiles) {
+      for (const id of ['before', 'after']) el(id).value = ''
+      el('same').checked = false
+      el('guide').open = false
+    }
+  }
+  function fail(message) {
+    reset()
+    el('error').hidden = false
+    el('error').textContent = message
+  }
+  function description(r) {
+    return names.of(r.lang) + ' · ' + r.width + ' × ' + r.height + ' · ' + r.scale + '%'
+  }
+  function list() {
+    if (!result) return
+    const q = el('find').value.trim().toLowerCase()
+    const filtered = result.rows.filter(
+      (x) =>
+        (!el('filter').value || el('filter').value === x.state) &&
+        (!el('locale').value || el('locale').value === x.run.lang) &&
+        (!q || (x.rule + ' ' + x.selector).toLowerCase().includes(q)),
+    )
+    const start = page * pageSize,
+      end = Math.min(start + pageSize, filtered.length)
+    el('list').replaceChildren()
+    el('showing').textContent = end
+      ? start + 1 + '–' + end + ' of ' + filtered.length + ' occurrences'
+      : 'No matching occurrences'
+    for (const x of filtered.slice(start, end)) {
+      const row = add(el('list'), 'div', '', 'entry')
+      add(row, 'strong', labels[x.state])
+      const issue = add(row, 'div', x.rule)
+      add(issue, 'code', x.selector)
+      const meta = add(row, 'div', description(x.run))
+      const evidence = (a, b) => [a, b].filter(Boolean).join(' · ')
+      add(
+        meta,
+        'small',
+        x.state === 'raised' || x.state === 'changed'
+          ? evidence(x.from, x.previous) + ' → ' + evidence(x.to, x.confidence)
+          : evidence(x.to || x.from, x.confidence),
+      )
+    }
+    el('prev').disabled = !page
+    el('next').disabled = end >= filtered.length
+    el('prev').hidden = el('next').hidden = filtered.length <= pageSize
+  }
+  function draw() {
+    try {
+      result = PrismCompare.compare(...pair, { sameView: el('same').checked })
+    } catch (e) {
+      fail(e.message)
+      return
+    }
+    const { exit, counts, runs, limited } = result.summary
+    const notice = el('notice')
+    notice.className = exit === 0 ? '' : 'review'
+    notice.textContent =
+      (example ? 'Shop example · ' : 'Your reports · ') +
+      (reverse ? 'Reversed · ' : '') +
+      runs.length +
+      ' matched runs. ' +
+      (limited
+        ? 'Limited evidence. Verify the captures before judging changes.'
+        : exit === 1
+          ? 'New or higher-severity findings need review.'
+          : exit === 2
+            ? 'Severity or confidence changed. Review the details.'
+            : 'No new or higher-severity findings.')
+    el('result').hidden = false
+    el('stats').replaceChildren()
+    for (const k of Object.keys(labels)) add(add(el('stats'), 'div', labels[k]), 'b', counts[k])
+    el('bars').replaceChildren()
+    const max = Math.max(1, ...runs.flatMap((r) => [r.before, r.after]))
+    for (const r of runs) {
+      const row = add(el('bars'), 'div', '', 'bar')
+      add(row, 'span', description(r) + (r.caution ? ' · Review' : ''))
+      const lines = add(row, 'div', '')
+      lines.setAttribute('aria-hidden', 'true')
+      for (const n of [r.before, r.after])
+        add(lines, 'div', '', 'track').style.width = (n / max) * 100 + '%'
+      add(row, 'b', r.before + ' → ' + r.after)
+    }
+    el('locale').replaceChildren(new Option('All languages', ''))
+    for (const code of new Set(runs.map((r) => r.lang)))
+      el('locale').add(new Option(names.of(code), code))
+    el('filter').value = el('find').value = ''
+    page = 0
+    list()
+  }
+  function exampleView() {
+    reset(true)
+    example = true
+    pair = PrismSamples
+    draw()
+  }
+  async function load() {
+    reset()
+    const stamp = epoch
+    const files = ['before', 'after'].map((id) => el(id).files[0])
+    if (files.some((f) => !f)) return fail('Choose a before file and an after file.')
+    if (files.some((f) => f.size > PrismCompare.maxBytes))
+      return fail('Each report must be 24 MiB or smaller. Export without screenshots.')
+    el('notice').textContent = 'Reading reports locally…'
+    try {
+      const parsed = []
+      for (const f of files) {
+        const bytes = await f.arrayBuffer()
+        if (epoch !== stamp) return
+        parsed.push(PrismCompare.parse(bytes))
+      }
+      pair = parsed
+      draw()
+    } catch {
+      if (epoch === stamp) fail('Could not read both reports. Choose valid UTF-8 JSON files.')
+    }
+  }
+  for (const id of ['before', 'after', 'same'])
+    el(id).onchange = () => {
+      if (id !== 'same') el('same').checked = false
+      reset()
+    }
+  for (const id of ['filter', 'locale', 'find'])
+    el(id).oninput = () => {
+      page = 0
+      list()
+    }
+  el('prev').onclick = () => {
+    page--
+    list()
+  }
+  el('next').onclick = () => {
+    page++
+    list()
+  }
+  el('sample').onclick = exampleView
+  el('clear').onclick = () => {
+    reset(true)
+    el('notice').textContent = 'Cleared. Choose two reports or load the example.'
+  }
+  el('compare').onclick = load
+  el('swap').onclick = () => {
+    pair = [pair[1], pair[0]]
+    reverse = !reverse
+    draw()
+  }
+  el('save').onclick = () => {
+    const url = URL.createObjectURL(
+      new Blob([JSON.stringify({ ...result.summary, example, reverse }, null, 2)], {
+        type: 'application/json',
+      }),
+    )
+    const link = document.createElement('a')
+    link.href = url
+    link.download = 'prism-counts.json'
+    link.click()
+    setTimeout(() => URL.revokeObjectURL(url), 2000)
+  }
+  exampleView()
+})()
+</script></body></html>

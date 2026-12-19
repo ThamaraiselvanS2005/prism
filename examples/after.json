@@ -1,0 +1,414 @@
+{
+  "version": "0.5.0",
+  "planned": 4,
+  "cancelled": false,
+  "screenshotsOmitted": true,
+  "runs": [
+    {
+      "url": "https://prism.invalid/lab-fixed/store/en",
+      "lang": "en",
+      "width": 360,
+      "height": 800,
+      "settings": {
+        "scale": 100,
+        "expansion": 0,
+        "layout": true,
+        "accessibility": true,
+        "spacing": false,
+        "rtl": false,
+        "keyboard": true,
+        "focusLimit": 16,
+        "fontLimit": 8
+      },
+      "source": "lab-fixed",
+      "scenario": "store",
+      "variant": "Original",
+      "structure": {
+        "elements": 27,
+        "textLength": 131,
+        "controls": 2,
+        "images": 1,
+        "stylesheets": 1,
+        "navigation": 0,
+        "hasTitle": true
+      },
+      "encoding": "UTF-8",
+      "resourceFailures": {
+        "image": 0,
+        "font": 0,
+        "stylesheet": 0
+      },
+      "status": "Completed",
+      "issues": [],
+      "passed": 18,
+      "failed": 0,
+      "review": 0,
+      "contrastNotes": [],
+      "keyboardNotes": [
+        "Tab and Shift+Tab only. Check arrow keys, modal dismissal, restored focus and live focus styling manually."
+      ],
+      "focusOrder": [
+        {
+          "selector": "#qty",
+          "rect": {
+            "x": 35,
+            "y": 542.3125,
+            "width": 122,
+            "height": 46.796875
+          },
+          "obscured": false,
+          "direction": "Tab"
+        },
+        {
+          "selector": "#action",
+          "rect": {
+            "x": 35,
+            "y": 668.90625,
+            "width": 290,
+            "height": 44.796875
+          },
+          "obscured": false,
+          "direction": "Tab"
+        },
+        {
+          "selector": "#action",
+          "rect": {
+            "x": 35,
+            "y": 668.90625,
+            "width": 290,
+            "height": 44.796875
+          },
+          "obscured": false,
+          "direction": "Shift+Tab"
+        },
+        {
+          "selector": "#qty",
+          "rect": {
+            "x": 35,
+            "y": 542.3125,
+            "width": 122,
+            "height": 46.796875
+          },
+          "obscured": false,
+          "direction": "Shift+Tab"
+        }
+      ],
+      "fontSample": {
+        "sampled": 5,
+        "multiple": 0,
+        "web": 0,
+        "mismatches": 2
+      },
+      "warnings": [],
+      "language": "en",
+      "ignored": 0,
+      "finalUrl": "https://prism.invalid/lab-fixed/store/en",
+      "redirects": 0
+    },
+    {
+      "url": "https://prism.invalid/lab-fixed/store/en",
+      "lang": "en",
+      "width": 360,
+      "height": 800,
+      "settings": {
+        "scale": 200,
+        "expansion": 0,
+        "layout": true,
+        "accessibility": true,
+        "spacing": false,
+        "rtl": false,
+        "keyboard": true,
+        "focusLimit": 16,
+        "fontLimit": 8
+      },
+      "source": "lab-fixed",
+      "scenario": "store",
+      "variant": "Adjusted",
+      "structure": {
+        "elements": 27,
+        "textLength": 131,
+        "controls": 2,
+        "images": 1,
+        "stylesheets": 1,
+        "navigation": 0,
+        "hasTitle": true
+      },
+      "encoding": "UTF-8",
+      "resourceFailures": {
+        "image": 0,
+        "font": 0,
+        "stylesheet": 0
+      },
+      "status": "Completed",
+      "issues": [],
+      "passed": 19,
+      "failed": 0,
+      "review": 0,
+      "contrastNotes": [],
+      "keyboardNotes": [
+        "Tab and Shift+Tab only. Check arrow keys, modal dismissal, restored focus and live focus styling manually."
+      ],
+      "focusOrder": [
+        {
+          "selector": "#qty",
+          "rect": {
+            "x": 35,
+            "y": 918.125,
+            "width": 122,
+            "height": 71.59375
+          },
+          "obscured": false,
+          "direction": "Tab"
+        },
+        {
+          "selector": "#action",
+          "rect": {
+            "x": 35,
+            "y": 1094.3125,
+            "width": 290,
+            "height": 119.1875
+          },
+          "obscured": false,
+          "direction": "Tab"
+        },
+        {
+          "selector": "#action",
+          "rect": {
+            "x": 35,
+            "y": 1094.3125,
+            "width": 290,
+            "height": 119.1875
+          },
+          "obscured": false,
+          "direction": "Shift+Tab"
+        },
+        {
+          "selector": "#qty",
+          "rect": {
+            "x": 35,
+            "y": 918.125,
+            "width": 122,
+            "height": 71.59375
+          },
+          "obscured": false,
+          "direction": "Shift+Tab"
+        }
+      ],
+      "fontSample": {
+        "sampled": 5,
+        "multiple": 0,
+        "web": 0,
+        "mismatches": 2
+      },
+      "contentChanged": false,
+      "warnings": [],
+      "language": "en",
+      "ignored": 0,
+      "finalUrl": "https://prism.invalid/lab-fixed/store/en",
+      "redirects": 0
+    },
+    {
+      "url": "https://prism.invalid/lab-fixed/store/ta",
+      "lang": "ta",
+      "width": 360,
+      "height": 800,
+      "settings": {
+        "scale": 100,
+        "expansion": 0,
+        "layout": true,
+        "accessibility": true,
+        "spacing": false,
+        "rtl": false,
+        "keyboard": true,
+        "focusLimit": 16,
+        "fontLimit": 8
+      },
+      "source": "lab-fixed",
+      "scenario": "store",
+      "variant": "Original",
+      "structure": {
+        "elements": 27,
+        "textLength": 156,
+        "controls": 2,
+        "images": 1,
+        "stylesheets": 1,
+        "navigation": 0,
+        "hasTitle": true
+      },
+      "encoding": "UTF-8",
+      "resourceFailures": {
+        "image": 0,
+        "font": 0,
+        "stylesheet": 0
+      },
+      "status": "Completed",
+      "issues": [],
+      "passed": 18,
+      "failed": 0,
+      "review": 0,
+      "contrastNotes": [],
+      "keyboardNotes": [
+        "Tab and Shift+Tab only. Check arrow keys, modal dismissal, restored focus and live focus styling manually."
+      ],
+      "focusOrder": [
+        {
+          "selector": "#qty",
+          "rect": {
+            "x": 35,
+            "y": 542.3125,
+            "width": 122,
+            "height": 46.796875
+          },
+          "obscured": false,
+          "direction": "Tab"
+        },
+        {
+          "selector": "#action",
+          "rect": {
+            "x": 35,
+            "y": 668.90625,
+            "width": 290,
+            "height": 44.796875
+          },
+          "obscured": false,
+          "direction": "Tab"
+        },
+        {
+          "selector": "#action",
+          "rect": {
+            "x": 35,
+            "y": 668.90625,
+            "width": 290,
+            "height": 44.796875
+          },
+          "obscured": false,
+          "direction": "Shift+Tab"
+        },
+        {
+          "selector": "#qty",
+          "rect": {
+            "x": 35,
+            "y": 542.3125,
+            "width": 122,
+            "height": 46.796875
+          },
+          "obscured": false,
+          "direction": "Shift+Tab"
+        }
+      ],
+      "fontSample": {
+        "sampled": 5,
+        "multiple": 3,
+        "web": 0,
+        "mismatches": 2
+      },
+      "warnings": [],
+      "language": "ta",
+      "ignored": 0,
+      "finalUrl": "https://prism.invalid/lab-fixed/store/ta",
+      "redirects": 0
+    },
+    {
+      "url": "https://prism.invalid/lab-fixed/store/ta",
+      "lang": "ta",
+      "width": 360,
+      "height": 800,
+      "settings": {
+        "scale": 200,
+        "expansion": 0,
+        "layout": true,
+        "accessibility": true,
+        "spacing": false,
+        "rtl": false,
+        "keyboard": true,
+        "focusLimit": 16,
+        "fontLimit": 8
+      },
+      "source": "lab-fixed",
+      "scenario": "store",
+      "variant": "Adjusted",
+      "structure": {
+        "elements": 27,
+        "textLength": 156,
+        "controls": 2,
+        "images": 1,
+        "stylesheets": 1,
+        "navigation": 0,
+        "hasTitle": true
+      },
+      "encoding": "UTF-8",
+      "resourceFailures": {
+        "image": 0,
+        "font": 0,
+        "stylesheet": 0
+      },
+      "status": "Completed",
+      "issues": [],
+      "passed": 19,
+      "failed": 0,
+      "review": 0,
+      "contrastNotes": [],
+      "keyboardNotes": [
+        "Tab and Shift+Tab only. Check arrow keys, modal dismissal, restored focus and live focus styling manually."
+      ],
+      "focusOrder": [
+        {
+          "selector": "#qty",
+          "rect": {
+            "x": 35,
+            "y": 1165.09375,
+            "width": 122,
+            "height": 71.59375
+          },
+          "obscured": false,
+          "direction": "Tab"
+        },
+        {
+          "selector": "#action",
+          "rect": {
+            "x": 35,
+            "y": 1341.28125,
+            "width": 290,
+            "height": 168.78125
+          },
+          "obscured": false,
+          "direction": "Tab"
+        },
+        {
+          "selector": "#action",
+          "rect": {
+            "x": 35,
+            "y": 1341.28125,
+            "width": 290,
+            "height": 168.78125
+          },
+          "obscured": false,
+          "direction": "Shift+Tab"
+        },
+        {
+          "selector": "#qty",
+          "rect": {
+            "x": 35,
+            "y": 1165.09375,
+            "width": 122,
+            "height": 71.59375
+          },
+          "obscured": false,
+          "direction": "Shift+Tab"
+        }
+      ],
+      "fontSample": {
+        "sampled": 5,
+        "multiple": 1,
+        "web": 0,
+        "mismatches": 2
+      },
+      "contentChanged": false,
+      "warnings": [],
+      "language": "ta",
+      "ignored": 0,
+      "finalUrl": "https://prism.invalid/lab-fixed/store/ta",
+      "redirects": 0
+    }
+  ]
+}
