@@ -1,0 +1,29 @@
+{
+  "name": "prism-local-audit",
+  "version": "0.5.0",
+  "description": "Local multilingual layout and accessibility checks with Playwright and axe-core",
+  "scripts": {
+    "test": "node --test --test-concurrency=3 \"tests/*.test.mjs\"",
+    "start": "node server.mjs",
+    "check": "node browser.mjs",
+    "matrix": "node scripts/matrix.mjs && node scripts/lab-matrix.mjs && node scripts/labelled.mjs && node scripts/diverse.mjs && node scripts/combined.mjs && node scripts/languages.mjs",
+    "audit": "node scripts/audit.mjs",
+    "demo": "node scripts/audit.mjs --demo",
+    "fidelity": "node scripts/fidelity.mjs",
+    "self-test": "node scripts/self-test.mjs",
+    "endurance": "node scripts/endurance.mjs",
+    "evaluate": "node scripts/language-eval.mjs && node scripts/layout-eval.mjs"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "axe-core": "^4.14.1",
+    "ipaddr.js": "^2.5.0",
+    "playwright": "^1.66.1"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "private": true
+}
