@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<title>Compare reports · Prism 0.5.0-beta.2</title>
+<title>Compare reports · Prism</title>
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; connect-src 'none'"><style>* {
   box-sizing: border-box;
 }
@@ -288,6 +288,20 @@ details {
     padding-top: 24px;
   }
 }
+.advice {
+  grid-column: 1 / -1;
+  margin: 0;
+  padding: 10px 14px;
+  color: #75430e;
+  background: #fff4df;
+  border-left: 3px solid #ae630a;
+}
+.entry > div,
+.bar > span,
+#stats > div {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
 </style>
 
 
@@ -308,16 +322,17 @@ details {
 <p>For a website, match both the requested and final URLs. For offline HTML snapshots, verify the same view below. A snapshot always needs manual review.</p>
 <label><input id="same" type="checkbox"> I checked that both HTML snapshots show the same view.</label>
 </details>
-<div class="buttons"><button id="compare" class="primary">Compare files</button><button id="sample">Load example</button><button id="clear">Clear</button></div>
+<div class="buttons"><button id="compare" class="primary">Compare files</button><button id="sample">Load example</button><button id="missing">Simulate missing button</button><button id="clear">Clear</button></div>
 </section>
 <p role="alert" id="error" hidden></p>
 <div id="notice" role="status"></div>
 <section id="result" hidden aria-labelledby="resultTitle">
 <div class="heading"><h2 id="resultTitle">Comparison</h2><button id="swap">Reverse order</button><button id="save">Save counts</button></div>
+<p id="direction" class="hint"></p>
 <div id="stats"></div>
 <div class="card"><h3>Findings by run</h3>
 <div id="bars"></div>
-<p class="hint">Each bar uses the same scale. Before is grey, after is blue. Counts include repeated findings.</p></div>
+<p class="hint">Each bar uses the same scale. Grey is the starting scan and blue is the comparison. Counts include repeated findings.</p></div>
 <div class="card">
 <h3>Inspect findings</h3>
 <p>“No longer seen” can mean the selector changed. Verify the original screenshots before declaring a fix.</p>
@@ -459,6 +474,21 @@ const PrismCompare = (() => {
           r.warnings.every((x) => str(x, 2048)),
       )
       check(integer(r.failed, 0, 100000) && (!r.failed || r.issues.length > 0))
+      if (r.structure !== undefined)
+        check(obj(r.structure) && integer(r.structure.controls, 0, 10000))
+      if (r.focusOrder !== undefined)
+        check(
+          Array.isArray(r.focusOrder) &&
+            r.focusOrder.length <= 96 &&
+            r.focusOrder.every(
+              (step) =>
+                obj(step) &&
+                ['Tab', 'Shift+Tab'].includes(step.direction) &&
+                str(step.selector, 2048),
+            ),
+        )
+      if (r.keyboardNotes !== undefined)
+        check(Array.isArray(r.keyboardNotes) && r.keyboardNotes.every((note) => str(note, 2048)))
       const id = key(r, sameView)
       check(!map.has(id), 'Duplicate run. Keep only one run per test condition.')
       for (const i of r.issues) {
@@ -508,6 +538,35 @@ const PrismCompare = (() => {
       }
     }
   }
+  // The CLI and downloaded summary expose only fixed codes, never captured values.
+  function reviewReasons(x, y) {
+    const reasons = []
+    if ([x, y].some((r) => r.status !== 'Completed' || r.warnings.length))
+      reasons.push('scan-warning')
+    if (x.source === 'snapshot') reasons.push('snapshot')
+    if (x.language !== y.language) reasons.push('language')
+    if (!x.structure || !y.structure) reasons.push('missing-structure')
+    else if (x.structure.controls !== y.structure.controls) reasons.push('control-count')
+    if (x.settings.keyboard && x.settings.accessibility) {
+      // Ignore geometry changes as the layout may legitimately have been repaired.
+      const path = (r) => pack(r.focusOrder.map((s) => [s.direction, s.selector]))
+      if (!x.focusOrder || !y.focusOrder) reasons.push('missing-focus')
+      else if (path(x) !== path(y)) reasons.push('focus-path')
+      if (
+        [x, y].some(
+          (r) =>
+            !r.focusOrder?.length ||
+            r.keyboardNotes?.some((note) =>
+              /-step limit|could not be restored|first 300 candidates|outside both samples/.test(
+                note,
+              ),
+            ),
+        )
+      )
+        reasons.push('focus-coverage')
+    }
+    return reasons
+  }
   function compare(before, after, { sameView = false } = {}) {
     const a = index(before, sameView),
       b = index(after, sameView)
@@ -521,10 +580,8 @@ const PrismCompare = (() => {
     let limited = false
     for (const [id, x] of a) {
       const y = b.get(id)
-      const caution =
-        [x, y].some(
-          (r) => r.status !== 'Completed' || r.warnings.length || r.source === 'snapshot',
-        ) || x.language !== y.language
+      const reasons = reviewReasons(x, y)
+      const caution = reasons.length > 0
       limited ||= caution
       const run = {
         lang: x.lang,
@@ -535,6 +592,7 @@ const PrismCompare = (() => {
         before: x.issues.length,
         after: y.issues.length,
         caution,
+        reasons,
       }
       runs.push(run)
       pair(x.issues, y.issues, (state, old, now) => {
@@ -561,7 +619,7 @@ const PrismCompare = (() => {
   return { maxBytes, parse, compare }
 })()
 if (typeof module !== 'undefined') module.exports = PrismCompare
-</script><script>const PrismSamples=[{"version":"0.5.0","planned":4,"cancelled":false,"runs":[{"lang":"en","width":360,"height":800,"variant":"Original","failed":2,"language":"en","settings":{"scale":100,"expansion":0,"layout":true,"accessibility":true,"spacing":false,"rtl":false,"keyboard":true,"focusLimit":16,"fontLimit":8},"scenario":"store","source":"lab","status":"Completed","warnings":[],"issues":[{"rule":"color-contrast","category":"Accessibility","selector":"p","severity":"High","confidence":"Confirmed"},{"rule":"label","category":"Accessibility","selector":"#qty","severity":"Critical","confidence":"Confirmed"},{"rule":"focus-indicator","category":"Accessibility","selector":"#qty","severity":"Needs review","confidence":"Potential"},{"rule":"focus-indicator","category":"Accessibility","selector":"#action","severity":"Needs review","confidence":"Potential"}]},{"lang":"en","width":360,"height":800,"variant":"Adjusted","failed":2,"language":"en","settings":{"scale":200,"expansion":0,"layout":true,"accessibility":true,"spacing":false,"rtl":false,"keyboard":true,"focusLimit":16,"fontLimit":8},"scenario":"store","source":"lab","status":"Completed","warnings":[],"issues":[{"rule":"text-clip","category":"Layout","selector":"#action","severity":"High","confidence":"Potential"},{"rule":"color-contrast","category":"Accessibility","selector":"p","severity":"High","confidence":"Confirmed"},{"rule":"label","category":"Accessibility","selector":"#qty","severity":"Critical","confidence":"Confirmed"},{"rule":"focus-indicator","category":"Accessibility","selector":"#qty","severity":"Needs review","confidence":"Potential"},{"rule":"focus-indicator","category":"Accessibility","selector":"#action","severity":"Needs review","confidence":"Potential"}]},{"lang":"ta","width":360,"height":800,"variant":"Original","failed":2,"language":"ta","settings":{"scale":100,"expansion":0,"layout":true,"accessibility":true,"spacing":false,"rtl":false,"keyboard":true,"focusLimit":16,"fontLimit":8},"scenario":"store","source":"lab","status":"Completed","warnings":[],"issues":[{"rule":"text-clip","category":"Layout","selector":"#action","severity":"High","confidence":"Potential"},{"rule":"color-contrast","category":"Accessibility","selector":"p","severity":"High","confidence":"Confirmed"},{"rule":"label","category":"Accessibility","selector":"#qty","severity":"Critical","confidence":"Confirmed"},{"rule":"focus-indicator","category":"Accessibility","selector":"#qty","severity":"Needs review","confidence":"Potential"},{"rule":"focus-indicator","category":"Accessibility","selector":"#action","severity":"Needs review","confidence":"Potential"}]},{"lang":"ta","width":360,"height":800,"variant":"Adjusted","failed":2,"language":"ta","settings":{"scale":200,"expansion":0,"layout":true,"accessibility":true,"spacing":false,"rtl":false,"keyboard":true,"focusLimit":16,"fontLimit":8},"scenario":"store","source":"lab","status":"Completed","warnings":[],"issues":[{"rule":"text-clip","category":"Layout","selector":"#action","severity":"High","confidence":"Potential"},{"rule":"color-contrast","category":"Accessibility","selector":"p","severity":"High","confidence":"Confirmed"},{"rule":"label","category":"Accessibility","selector":"#qty","severity":"Critical","confidence":"Confirmed"},{"rule":"focus-indicator","category":"Accessibility","selector":"#qty","severity":"Needs review","confidence":"Potential"},{"rule":"focus-indicator","category":"Accessibility","selector":"#action","severity":"Needs review","confidence":"Potential"}]}]},{"version":"0.5.0","planned":4,"cancelled":false,"runs":[{"lang":"en","width":360,"height":800,"variant":"Original","failed":0,"language":"en","settings":{"scale":100,"expansion":0,"layout":true,"accessibility":true,"spacing":false,"rtl":false,"keyboard":true,"focusLimit":16,"fontLimit":8},"scenario":"store","source":"lab-fixed","status":"Completed","warnings":[],"issues":[]},{"lang":"en","width":360,"height":800,"variant":"Adjusted","failed":0,"language":"en","settings":{"scale":200,"expansion":0,"layout":true,"accessibility":true,"spacing":false,"rtl":false,"keyboard":true,"focusLimit":16,"fontLimit":8},"scenario":"store","source":"lab-fixed","status":"Completed","warnings":[],"issues":[]},{"lang":"ta","width":360,"height":800,"variant":"Original","failed":0,"language":"ta","settings":{"scale":100,"expansion":0,"layout":true,"accessibility":true,"spacing":false,"rtl":false,"keyboard":true,"focusLimit":16,"fontLimit":8},"scenario":"store","source":"lab-fixed","status":"Completed","warnings":[],"issues":[]},{"lang":"ta","width":360,"height":800,"variant":"Adjusted","failed":0,"language":"ta","settings":{"scale":200,"expansion":0,"layout":true,"accessibility":true,"spacing":false,"rtl":false,"keyboard":true,"focusLimit":16,"fontLimit":8},"scenario":"store","source":"lab-fixed","status":"Completed","warnings":[],"issues":[]}]}];
+</script><script>const PrismSamples=[{"version":"0.5.0","planned":4,"cancelled":false,"runs":[{"lang":"en","width":360,"height":800,"variant":"Original","failed":2,"language":"en","settings":{"scale":100,"expansion":0,"layout":true,"accessibility":true,"spacing":false,"rtl":false,"keyboard":true,"focusLimit":16,"fontLimit":8},"scenario":"store","source":"lab","status":"Completed","warnings":[],"structure":{"controls":2},"focusOrder":[{"direction":"Tab","selector":"#qty"},{"direction":"Tab","selector":"#action"},{"direction":"Shift+Tab","selector":"#action"},{"direction":"Shift+Tab","selector":"#qty"}],"keyboardNotes":["Tab and Shift+Tab only. Check arrow keys, modal dismissal, restored focus and live focus styling manually."],"issues":[{"rule":"color-contrast","category":"Accessibility","selector":"p","severity":"High","confidence":"Confirmed"},{"rule":"label","category":"Accessibility","selector":"#qty","severity":"Critical","confidence":"Confirmed"},{"rule":"focus-indicator","category":"Accessibility","selector":"#qty","severity":"Needs review","confidence":"Potential"},{"rule":"focus-indicator","category":"Accessibility","selector":"#action","severity":"Needs review","confidence":"Potential"}]},{"lang":"en","width":360,"height":800,"variant":"Adjusted","failed":2,"language":"en","settings":{"scale":200,"expansion":0,"layout":true,"accessibility":true,"spacing":false,"rtl":false,"keyboard":true,"focusLimit":16,"fontLimit":8},"scenario":"store","source":"lab","status":"Completed","warnings":[],"structure":{"controls":2},"focusOrder":[{"direction":"Tab","selector":"#qty"},{"direction":"Tab","selector":"#action"},{"direction":"Shift+Tab","selector":"#action"},{"direction":"Shift+Tab","selector":"#qty"}],"keyboardNotes":["Tab and Shift+Tab only. Check arrow keys, modal dismissal, restored focus and live focus styling manually."],"issues":[{"rule":"text-clip","category":"Layout","selector":"#action","severity":"High","confidence":"Potential"},{"rule":"color-contrast","category":"Accessibility","selector":"p","severity":"High","confidence":"Confirmed"},{"rule":"label","category":"Accessibility","selector":"#qty","severity":"Critical","confidence":"Confirmed"},{"rule":"focus-indicator","category":"Accessibility","selector":"#qty","severity":"Needs review","confidence":"Potential"},{"rule":"focus-indicator","category":"Accessibility","selector":"#action","severity":"Needs review","confidence":"Potential"}]},{"lang":"ta","width":360,"height":800,"variant":"Original","failed":2,"language":"ta","settings":{"scale":100,"expansion":0,"layout":true,"accessibility":true,"spacing":false,"rtl":false,"keyboard":true,"focusLimit":16,"fontLimit":8},"scenario":"store","source":"lab","status":"Completed","warnings":[],"structure":{"controls":2},"focusOrder":[{"direction":"Tab","selector":"#qty"},{"direction":"Tab","selector":"#action"},{"direction":"Shift+Tab","selector":"#action"},{"direction":"Shift+Tab","selector":"#qty"}],"keyboardNotes":["Tab and Shift+Tab only. Check arrow keys, modal dismissal, restored focus and live focus styling manually."],"issues":[{"rule":"text-clip","category":"Layout","selector":"#action","severity":"High","confidence":"Potential"},{"rule":"color-contrast","category":"Accessibility","selector":"p","severity":"High","confidence":"Confirmed"},{"rule":"label","category":"Accessibility","selector":"#qty","severity":"Critical","confidence":"Confirmed"},{"rule":"focus-indicator","category":"Accessibility","selector":"#qty","severity":"Needs review","confidence":"Potential"},{"rule":"focus-indicator","category":"Accessibility","selector":"#action","severity":"Needs review","confidence":"Potential"}]},{"lang":"ta","width":360,"height":800,"variant":"Adjusted","failed":2,"language":"ta","settings":{"scale":200,"expansion":0,"layout":true,"accessibility":true,"spacing":false,"rtl":false,"keyboard":true,"focusLimit":16,"fontLimit":8},"scenario":"store","source":"lab","status":"Completed","warnings":[],"structure":{"controls":2},"focusOrder":[{"direction":"Tab","selector":"#qty"},{"direction":"Tab","selector":"#action"},{"direction":"Shift+Tab","selector":"#action"},{"direction":"Shift+Tab","selector":"#qty"}],"keyboardNotes":["Tab and Shift+Tab only. Check arrow keys, modal dismissal, restored focus and live focus styling manually."],"issues":[{"rule":"text-clip","category":"Layout","selector":"#action","severity":"High","confidence":"Potential"},{"rule":"color-contrast","category":"Accessibility","selector":"p","severity":"High","confidence":"Confirmed"},{"rule":"label","category":"Accessibility","selector":"#qty","severity":"Critical","confidence":"Confirmed"},{"rule":"focus-indicator","category":"Accessibility","selector":"#qty","severity":"Needs review","confidence":"Potential"},{"rule":"focus-indicator","category":"Accessibility","selector":"#action","severity":"Needs review","confidence":"Potential"}]}]},{"version":"0.5.0","planned":4,"cancelled":false,"runs":[{"lang":"en","width":360,"height":800,"variant":"Original","failed":0,"language":"en","settings":{"scale":100,"expansion":0,"layout":true,"accessibility":true,"spacing":false,"rtl":false,"keyboard":true,"focusLimit":16,"fontLimit":8},"scenario":"store","source":"lab-fixed","status":"Completed","warnings":[],"structure":{"controls":2},"focusOrder":[{"direction":"Tab","selector":"#qty"},{"direction":"Tab","selector":"#action"},{"direction":"Shift+Tab","selector":"#action"},{"direction":"Shift+Tab","selector":"#qty"}],"keyboardNotes":["Tab and Shift+Tab only. Check arrow keys, modal dismissal, restored focus and live focus styling manually."],"issues":[]},{"lang":"en","width":360,"height":800,"variant":"Adjusted","failed":0,"language":"en","settings":{"scale":200,"expansion":0,"layout":true,"accessibility":true,"spacing":false,"rtl":false,"keyboard":true,"focusLimit":16,"fontLimit":8},"scenario":"store","source":"lab-fixed","status":"Completed","warnings":[],"structure":{"controls":2},"focusOrder":[{"direction":"Tab","selector":"#qty"},{"direction":"Tab","selector":"#action"},{"direction":"Shift+Tab","selector":"#action"},{"direction":"Shift+Tab","selector":"#qty"}],"keyboardNotes":["Tab and Shift+Tab only. Check arrow keys, modal dismissal, restored focus and live focus styling manually."],"issues":[]},{"lang":"ta","width":360,"height":800,"variant":"Original","failed":0,"language":"ta","settings":{"scale":100,"expansion":0,"layout":true,"accessibility":true,"spacing":false,"rtl":false,"keyboard":true,"focusLimit":16,"fontLimit":8},"scenario":"store","source":"lab-fixed","status":"Completed","warnings":[],"structure":{"controls":2},"focusOrder":[{"direction":"Tab","selector":"#qty"},{"direction":"Tab","selector":"#action"},{"direction":"Shift+Tab","selector":"#action"},{"direction":"Shift+Tab","selector":"#qty"}],"keyboardNotes":["Tab and Shift+Tab only. Check arrow keys, modal dismissal, restored focus and live focus styling manually."],"issues":[]},{"lang":"ta","width":360,"height":800,"variant":"Adjusted","failed":0,"language":"ta","settings":{"scale":200,"expansion":0,"layout":true,"accessibility":true,"spacing":false,"rtl":false,"keyboard":true,"focusLimit":16,"fontLimit":8},"scenario":"store","source":"lab-fixed","status":"Completed","warnings":[],"structure":{"controls":2},"focusOrder":[{"direction":"Tab","selector":"#qty"},{"direction":"Tab","selector":"#action"},{"direction":"Shift+Tab","selector":"#action"},{"direction":"Shift+Tab","selector":"#qty"}],"keyboardNotes":["Tab and Shift+Tab only. Check arrow keys, modal dismissal, restored focus and live focus styling manually."],"issues":[]}]}];
 </script><script>'use strict'
 ;(() => {
   const el = (id) => document.getElementById(id)
@@ -571,6 +629,18 @@ if (typeof module !== 'undefined') module.exports = PrismCompare
     changed: 'Other changes',
     retained: 'Still present',
     absent: 'No longer seen',
+  }
+  const guidance = {
+    'control-count':
+      'The number of controls changed. Check that the intended actions are still present.',
+    'focus-path': 'The keyboard path changed. Compare Tab and Shift+Tab on both pages.',
+    'missing-focus': 'A keyboard trace is missing. Repeat both scans with keyboard checks enabled.',
+    'focus-coverage':
+      'Keyboard coverage was limited. Check for missed controls and verify focus manually.',
+    'missing-structure': 'The control count is missing. Check that the same page loaded.',
+    'scan-warning': 'Read the warnings in the original scan.',
+    snapshot: 'Check both HTML captures against the original page.',
+    language: 'The declared language changed. Check that the correct translation loaded.',
   }
   const names = new Intl.DisplayNames(['en'], { type: 'language' })
   let pair,
@@ -592,6 +662,7 @@ if (typeof module !== 'undefined') module.exports = PrismCompare
     pair = result = null
     reverse = example = false
     el('result').hidden = el('error').hidden = true
+    el('direction').textContent = ''
     for (const id of ['list', 'notice', 'error', 'locale', 'stats', 'bars', 'showing'])
       el(id).replaceChildren()
     el('filter').value = el('find').value = ''
@@ -607,7 +678,17 @@ if (typeof module !== 'undefined') module.exports = PrismCompare
     el('error').textContent = message
   }
   function description(r) {
-    return names.of(r.lang) + ' · ' + r.width + ' × ' + r.height + ' · ' + r.scale + '%'
+    return (
+      names.of(r.lang) +
+      ' · ' +
+      r.width +
+      ' × ' +
+      r.height +
+      ' · ' +
+      r.scale +
+      '%' +
+      (r.variant === 'Single' ? '' : ' · ' + r.variant)
+    )
   }
   function list() {
     if (!result) return
@@ -654,7 +735,11 @@ if (typeof module !== 'undefined') module.exports = PrismCompare
     const notice = el('notice')
     notice.className = exit === 0 ? '' : 'review'
     notice.textContent =
-      (example ? 'Shop example · ' : 'Your reports · ') +
+      (example
+        ? limited
+          ? 'Missing button simulation · '
+          : 'Shop example · '
+        : 'Your reports · ') +
       (reverse ? 'Reversed · ' : '') +
       runs.length +
       ' matched runs. ' +
@@ -666,6 +751,9 @@ if (typeof module !== 'undefined') module.exports = PrismCompare
             ? 'Severity or confidence changed. Review the details.'
             : 'No new or higher-severity findings.')
     el('result').hidden = false
+    el('direction').textContent = reverse
+      ? 'Showing After → Before. Reverse again to restore the original order.'
+      : 'Showing Before → After.'
     el('stats').replaceChildren()
     for (const k of Object.keys(labels)) add(add(el('stats'), 'div', labels[k]), 'b', counts[k])
     el('bars').replaceChildren()
@@ -678,6 +766,8 @@ if (typeof module !== 'undefined') module.exports = PrismCompare
       for (const n of [r.before, r.after])
         add(lines, 'div', '', 'track').style.width = (n / max) * 100 + '%'
       add(row, 'b', r.before + ' → ' + r.after)
+      if (r.reasons.length)
+        add(row, 'p', r.reasons.map((code) => guidance[code]).join(' '), 'advice')
     }
     el('locale').replaceChildren(new Option('All languages', ''))
     for (const code of new Set(runs.map((r) => r.lang)))
@@ -732,21 +822,43 @@ if (typeof module !== 'undefined') module.exports = PrismCompare
     list()
   }
   el('sample').onclick = exampleView
+  el('missing').onclick = () => {
+    reset(true)
+    example = true
+    pair = structuredClone(PrismSamples)
+    // Simulate lost coverage without altering the bundled measurements.
+    for (const run of pair[1].runs) {
+      run.structure.controls--
+      run.focusOrder = run.focusOrder.filter((s) => s.selector !== '#action')
+    }
+    draw()
+  }
   el('clear').onclick = () => {
     reset(true)
     el('notice').textContent = 'Cleared. Choose two reports or load the example.'
   }
   el('compare').onclick = load
   el('swap').onclick = () => {
+    if (!pair) return
     pair = [pair[1], pair[0]]
     reverse = !reverse
     draw()
   }
   el('save').onclick = () => {
+    if (!result) return
     const url = URL.createObjectURL(
-      new Blob([JSON.stringify({ ...result.summary, example, reverse }, null, 2)], {
-        type: 'application/json',
-      }),
+      new Blob(
+        [
+          JSON.stringify(
+            { ...result.summary, example, reverse, simulated: example && result.summary.limited },
+            null,
+            2,
+          ),
+        ],
+        {
+          type: 'application/json',
+        },
+      ),
     )
     const link = document.createElement('a')
     link.href = url
