@@ -1,0 +1,102 @@
+import { before, after, test } from 'node:test'
+import assert from 'node:assert/strict'
+import { chromium } from 'playwright'
+import { analyze } from '../analysis.mjs'
+
+let browser
+before(async () => {
+  browser = await chromium.launch({ executablePath: process.env.CHROME_PATH })
+})
+after(() => browser?.close())
+
+async function run(t, html, settings = {}) {
+  const page = await browser.newPage({ viewport: { width: 360, height: 800 } })
+  t.after(() => page.close())
+  await page.setContent(
+    '<!doctype html><html lang="en"><title>Test</title><main><h1>Example</h1>' +
+      html +
+      '</main></html>',
+  )
+  const result = await analyze(page, { layout: true, ...settings })
+  return { page, ...result, rules: result.issues.map((i) => i.rule) }
+}
+
+test('skip hidden text and intentional scroll containers', async (t) => {
+  const r = await run(
+    t,
+    '<p hidden>Hidden</p><div style="width:20px;overflow:auto">abcdefgh</div><button>Next</button>',
+  )
+  assert.deepEqual(r.rules, [])
+  assert.equal(r.passed, 4)
+})
+
+test('distinguish clipping, visible overflow, page width and intentional ellipsis', async (t) => {
+  const r = await run(
+    t,
+    '<div style="width:420px;height:5px"></div><p style="width:20px">abcdefgh</p><button id="cut" style="width:28px;overflow:hidden">Continue</button><p style="width:25px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Hello</p>',
+  )
+  assert.deepEqual(r.rules, ['page-width', 'text-overflow', 'text-clip', 'text-clip'])
+  assert.equal(r.issues[2].selector, '#cut')
+  assert.equal(r.issues[2].rect.width, 28)
+  assert.equal(r.issues[3].confidence, 'Manual')
+  assert.equal(r.failed, 1)
+  assert.equal(r.review, 2)
+})
+
+test('detect overlapping controls once per pair', async (t) => {
+  const r = await run(t, '<button>A</button><button style="margin-left:-14px">B</button>')
+  assert.deepEqual(r.rules, ['overlap'])
+})
+
+test('simulate Tamil expansion, 200% scaling, RTL and spacing', async (t) => {
+  const r = await run(t, '<p style="font-size:14px"><span lang="ta">தமிழ்</span></p>', {
+    expansion: 100,
+    scale: 200,
+    rtl: true,
+    spacing: true,
+  })
+  const props = await r.page
+    .locator('span')
+    .evaluate((el) => [
+      el.textContent,
+      getComputedStyle(el).fontSize,
+      getComputedStyle(el).lineHeight,
+      document.dir,
+    ])
+  assert.deepEqual(props, ['தமிழ்தமிழ்', '28px', '42px', 'rtl'])
+})
+
+test('run real axe rules and preserve evidence for unnamed controls', async (t) => {
+  const r = await run(t, '<button id="empty"></button><input>', { accessibility: true, layout: false })
+  assert.ok(r.rules.includes('button-name'))
+  assert.ok(r.rules.includes('label'))
+  assert.ok(r.issues.find((i) => i.rule === 'button-name').rect)
+  assert.ok(r.failed >= 2)
+})
+
+test('catch inline label collisions without counting ordinary inline wrapping', async (t) => {
+  const r = await run(t, '<span>Seven</span><span style="margin-left:-18px">Eight</span>')
+  assert.deepEqual(r.rules, ['overlap'])
+})
+
+test('expansion exposes clipping in a previously fitting button', async (t) => {
+  const html =
+    '<button style="font:16px monospace;width:80px;white-space:nowrap;overflow:hidden">Hello</button>'
+  assert.deepEqual((await run(t, html)).rules, [])
+  assert.deepEqual((await run(t, html, { expansion: 100 })).rules, ['text-clip'])
+})
+
+test('refuse pages beyond the DOM budget', async (t) => {
+  await assert.rejects(run(t, '<i></i>'.repeat(10000)), /10,000 element limit/)
+})
+
+test('review solid contrast without duplicate findings, skip gradients and disabled controls', async (t) => {
+  const r = await run(
+    t,
+    '<div style="background:white"><p id="dim" lang="ta" style="color:#bbb">கேரளா, இந்தியா</p><p id="fade" style="color:#ddd;background-image:linear-gradient(black,white)">Fade</p><button disabled style="color:#bbb;background:white">Disabled</button></div>',
+    { accessibility: true },
+  )
+  const contrast = r.issues.filter((i) => ['solid-contrast', 'color-contrast'].includes(i.rule))
+  assert.equal(contrast.filter((i) => i.selector === '#dim').length, 1)
+  assert(!contrast.some((i) => i.rule === 'solid-contrast' && i.selector !== '#dim'))
+})

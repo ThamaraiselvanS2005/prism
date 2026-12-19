@@ -1,0 +1,117 @@
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+import { runInNewContext } from 'node:vm'
+const compare = runInNewContext(
+  readFileSync(new URL('../public/catalog.js', import.meta.url), 'utf8') + '\ncompareDictionaries',
+)
+test('dictionary validates paths, empty values, raw keys, extras and structural mismatches', () => {
+  const result = compare(
+    {
+      app: { save: 'Save now', title: 'Main', name: 'Title', nested: { x: 'Hi' } },
+      array: ['A'],
+      action: 'Buy',
+      price: 32,
+    },
+    {
+      app: { save: 'app.save', title: '  ', nested: false, extra: 'Extra' },
+      array: { 0: 'A' },
+      action: 5,
+      price: '32',
+    },
+  )
+  const byKey = new Map(result.items.map(({ key, reason }) => [key, reason]))
+  assert.equal(result.total, 6)
+  assert.match(byKey.get('app › save'), /raw translation key/)
+  assert.equal(byKey.get('app › name'), 'Missing key')
+  assert.equal(byKey.get('app › extra'), 'Extra key')
+  assert.equal(byKey.get('app › title'), 'Empty translation')
+  for (const key of ['app › nested', 'array', 'action', 'price'])
+    assert.match(byKey.get(key), /Type mismatch/)
+  assert.equal(result.items.length, 8)
+})
+test('interpolation uses style, multiplicity and variable names without requiring named order', () => {
+  const samples = [
+    ['Hi {{name}} {id}', '{id} Hallo {{ name }}', false],
+    ['{id} {id}', '{id}', true],
+    ['{{name}}', '{name}', true],
+    ['{0}', '{1}', true],
+    ['$' + '{name}', '{name}', true],
+    [':name', 'Hallo', true],
+    ['%(price)s', '%(price)d', true],
+    ['%1$s %2$d', '%2$d %1$s', false],
+    ['%s %d', '%d %s', true],
+    ['20% for you', '20% für dich', false],
+    ['%%d', '%%s', false],
+    ['%{item}', '%{count}', true],
+    ['{{பயனர்}}', '{{விலை}}', true],
+  ]
+  for (const [a, b, expected] of samples)
+    assert.equal(
+      compare({ msg: a }, { msg: b }).items.some((i) => i.reason.includes('placeholder')),
+      expected,
+      a,
+    )
+})
+test('plural branches and i18next suffixes remain manual review candidates', () => {
+  const r = compare(
+    { things: { one: 'One', other: 'Many' }, qty_one: 'One', qty_other: 'Many' },
+    { things: { other: 'Mehrere', few: 'Wenige' }, qty_other: 'Mehrere', qty_zero: 'Null' },
+  )
+  assert.equal(r.items.length, 4)
+  assert(r.items.every((i) => i.reason.startsWith('Review') && i.reason.includes('plural form')))
+})
+test('reject invalid roots and excessive nesting on either side, including extra branches', () => {
+  for (const value of [[], null, 'text', false, 3])
+    assert.throws(() => compare({}, value), /JSON object/)
+  let deep = 'a'
+  for (let n = 0; n < 26; n++) deep = { x: deep }
+  assert.throws(() => compare(deep, {}), /25 levels/)
+  assert.throws(() => compare({}, deep), /25 levels/)
+  assert.throws(() => compare({}, { items: Array(10000).fill(1) }), /10,000/)
+  assert.throws(() => compare({ ['a'.repeat(513)]: 'a' }, {}), /512/)
+})
+test('literal dotted keys, prototype names and nested keys remain distinct', () => {
+  const source = JSON.parse('{"__proto__":"A","constructor":"B","a.b":"C","a":{"b":"D"}}')
+  const r = compare(source, { a: { b: 'E' } })
+  assert.equal(r.items.length, 3)
+  assert(r.items.every((i) => i.reason === 'Missing key'))
+  assert.equal(
+    compare(
+      { brand: 'Visual Studio Code', name: 'Ada Lovelace', save: 'Save' },
+      { brand: 'Visual Studio Code', name: 'Ada Lovelace', save: 'Save' },
+    ).items.length,
+    1,
+  )
+})
+
+test('local comparison rejects malformed JSON and clears stale file output', async (t) => {
+  const { createServer } = await import('../server.mjs')
+  const { chromium } = await import('playwright')
+  const { once } = await import('node:events')
+  const server = createServer().listen(0, '127.0.0.1')
+  t.after(() => server.close())
+  await once(server, 'listening')
+  const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH })
+  t.after(() => browser.close())
+  const p = await browser.newPage()
+  p.setDefaultTimeout(6000)
+  await p.goto('http://127.0.0.1:' + server.address().port)
+  const file = (text) => ({
+    name: 'dictionary.json',
+    mimeType: 'application/json',
+    buffer: Buffer.from(text),
+  })
+  await p.click('#catalogBtn')
+  await p.setInputFiles('#sourceJson', file('{"heading":"Home"}'))
+  await p.setInputFiles('#targetJson', file('{"heading":null}'))
+  await p.click('#compareJson')
+  await p.waitForSelector('#jsonList li')
+  await p.setInputFiles('#targetJson', file('{"private":oops}'))
+  assert.equal(await p.locator('#jsonList li').count(), 0)
+  await p.click('#compareJson')
+  await p.waitForFunction(() =>
+    document.querySelector('#jsonStatus').textContent.includes('Check JSON syntax'),
+  )
+  assert(!(await p.innerText('#jsonStatus')).includes('private'))
+})
