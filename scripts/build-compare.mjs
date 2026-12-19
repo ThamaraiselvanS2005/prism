@@ -33,6 +33,9 @@ for (const file of ['before', 'after']) {
         source,
         status,
         warnings,
+        structure,
+        focusOrder,
+        keyboardNotes,
         issues,
       }) => ({
         lang,
@@ -46,6 +49,9 @@ for (const file of ['before', 'after']) {
         source,
         status,
         warnings,
+        structure: { controls: structure.controls },
+        focusOrder: focusOrder.map(({ direction, selector }) => ({ direction, selector })),
+        keyboardNotes,
         issues: issues.map(({ rule, category, selector, severity, confidence }) => ({
           rule,
           category,
