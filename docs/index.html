@@ -1,0 +1,415 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="referrer" content="no-referrer" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; connect-src 'none'"
+    />
+    <meta
+      name="description"
+      content="Try Prism's checkout example in five languages. Measure a clipping problem at 200% text size and compare a wrapping fix. No installation needed."
+    />
+    <title>Will the checkout label fit? · Prism</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: #f5f7fc;
+        color: #172044;
+        font:
+          1rem/1.5 system-ui,
+          sans-serif;
+      }
+      main,
+      nav {
+        width: min(1000px, 92%);
+        margin: auto;
+      }
+      nav,
+      header strong,
+      .controls,
+      .links {
+        display: flex;
+        gap: 16px;
+        align-items: center;
+        flex-wrap: wrap;
+      }
+      header {
+        background: white;
+        border-bottom: 1px solid #dfe3ef;
+      }
+      nav {
+        padding: 16px 0;
+        justify-content: space-between;
+      }
+      header strong {
+        font-size: 1.4rem;
+        gap: 9px;
+        letter-spacing: -0.03em;
+      }
+      a {
+        color: #243bb6;
+        font-weight: 650;
+        text-underline-offset: 0.22em;
+      }
+      a:focus-visible,
+      button:focus-visible,
+      select:focus-visible,
+      summary:focus-visible {
+        outline: 3px solid #883499;
+        outline-offset: 4px;
+      }
+      h1 {
+        font-size: clamp(1.9rem, 4.2vw, 2.8rem);
+        line-height: 1.12;
+        letter-spacing: -0.04em;
+        margin: 12px 0;
+      }
+      h2 {
+        font-size: 1.16rem;
+        letter-spacing: -0.015em;
+        margin: 0 0 8px;
+      }
+      p {
+        color: #465477;
+        margin: 8px 0 14px;
+      }
+      main {
+        padding: 34px 0 54px;
+      }
+      .kicker {
+        color: #3549bc;
+        font-weight: 700;
+        font-size: 0.9rem;
+      }
+      .controls {
+        margin: 24px 0 14px;
+        gap: 12px;
+        align-items: end;
+      }
+      label {
+        font-size: 0.9rem;
+        font-weight: 650;
+        flex: 1 1 130px;
+      }
+      select,
+      button {
+        font: inherit;
+        color: inherit;
+        background: white;
+        border: 1px solid #9da9c4;
+        min-height: 46px;
+        padding: 10px 12px;
+        border-radius: 10px;
+        cursor: pointer;
+      }
+      select {
+        display: block;
+        margin-top: 6px;
+        width: 100%;
+        font-weight: 500;
+      }
+      button {
+        color: #2538ae;
+        font-weight: 650;
+        font-size: 0.94rem;
+      }
+      button:hover {
+        background: #e9edff;
+      }
+      .cards {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 16px;
+      }
+      article,
+      details {
+        background: white;
+        border: 1px solid #d9dfef;
+        border-radius: 16px;
+        padding: clamp(14px, 2.6vw, 24px);
+        min-width: 0;
+      }
+      article p {
+        font-size: 0.93rem;
+      }
+      .stage {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        place-items: center;
+        background: #f2f5fb;
+        min-height: 185px;
+        border-radius: 12px;
+        padding: 16px 0;
+      }
+      .checkout {
+        display: block;
+        line-height: 1.55;
+        font-weight: 600;
+        max-width: 100%;
+        padding: 10px 14px;
+        color: white;
+        background: #174f45;
+        text-align: center;
+        border-radius: 9px;
+      }
+      #fixed {
+        overflow-wrap: anywhere;
+        white-space: normal;
+        block-size: auto;
+      }
+      #broken {
+        overflow: hidden;
+        white-space: nowrap;
+      }
+      .status {
+        display: inline-block;
+        margin: 16px 0 0;
+        font-weight: 700;
+        font-size: 0.93rem;
+        border-radius: 7px;
+        padding: 4px 10px;
+        background: #e3f6ef;
+        color: #175442;
+      }
+      .warn {
+        background: #ffefd7;
+        color: #7d390d;
+      }
+      #result {
+        overflow-wrap: anywhere;
+        font-weight: 650;
+        color: #253155;
+        margin: 16px 0;
+      }
+      details {
+        padding: 16px 20px;
+      }
+      summary {
+        cursor: pointer;
+        color: #243bb6;
+        font-weight: 650;
+      }
+      pre {
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+        background: #edf1ff;
+        padding: 16px;
+        border-radius: 9px;
+        color: #18295b;
+      }
+      .links {
+        margin: 24px 0 14px;
+      }
+      .links a {
+        padding: 8px 0;
+      }
+      .links a:first-child {
+        background: #3446c7;
+        border-radius: 10px;
+        color: white;
+        padding: 12px 16px;
+        text-decoration: none;
+      }
+      small {
+        display: block;
+        color: #536180;
+      }
+      @media (max-width: 690px) {
+        .cards {
+          grid-template-columns: 1fr;
+        }
+        .stage {
+          min-height: 96px;
+        }
+        main {
+          padding-top: 20px;
+        }
+        .links {
+          display: grid;
+          gap: 6px;
+        }
+        .links a:first-child {
+          text-align: center;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <nav aria-label="Project">
+        <strong
+          ><svg aria-hidden="true" width="31" height="28" viewBox="0 0 36 32">
+            <path fill="#394bdd" d="M18 0 36 32H0Z" />
+            <path fill="#929fff" d="M18 0 23 32H0Z" />
+            <path fill="#2434b7" d="M18 0 5 32H10Z" /></svg
+          >Prism</strong
+        ><a href="https://github.com/ThamaraiselvanS2005/prism">View on GitHub</a>
+      </nav>
+    </header>
+    <main>
+      <div class="kicker">Interactive example · Multilingual checkout</div>
+      <h1>Will the checkout label fit?</h1>
+      <p>
+        Try a larger text size or a different language. Both samples use the same words and width.
+      </p>
+      <div class="controls">
+        <label
+          >Language<select id="lang">
+            <option value="en">English</option>
+            <option value="ta">Tamil · தமிழ்</option>
+            <option value="de">German · Deutsch</option>
+            <option value="hi">Hindi · हिन्दी</option>
+            <option value="ar">Arabic · العربية</option>
+          </select></label
+        >
+        <label
+          >Text size<select id="scale">
+            <option value="100">100%</option>
+            <option value="150">150%</option>
+            <option selected value="200">200%</option>
+          </select></label
+        >
+        <label
+          >Maximum width<select id="width">
+            <option value="180">180 px</option>
+            <option selected value="232">232 px</option>
+            <option value="300">300 px</option>
+          </select></label
+        >
+        <button id="reset">Reset</button>
+      </div>
+      <noscript
+        >Enable JavaScript to measure the examples, or open the GitHub repository for
+        screenshots.</noscript
+      >
+      <div class="cards">
+        <article>
+          <h2>Single line</h2>
+          <p>The box hides any text beyond its edge.</p>
+          <div class="stage"><span class="checkout" id="broken"></span></div>
+          <div class="status" id="first"></div>
+        </article>
+        <article>
+          <h2>Wrapping allowed</h2>
+          <p>The box can grow to show the whole label.</p>
+          <div class="stage"><span class="checkout" id="fixed"></span></div>
+          <div class="status" id="second"></div>
+        </article>
+      </div>
+      <p role="status" id="result"></p>
+      <details>
+        <summary>See the CSS change and how to test it</summary>
+        <p>
+          Remove the forced single line and hidden overflow. Let the control grow vertically. Check
+          that the surrounding content moves down too.
+        </p>
+        <pre><code>.checkout {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  block-size: auto;
+  max-inline-size: 100%;
+}</code></pre>
+        <p>
+          Check the last character, then try Tab, Enter and browser zoom on a real checkout. The two
+          green samples here are illustrations. They perform no transaction.
+        </p>
+        <p>
+          This example compares scroll width with available width in your browser. It measures
+          horizontal overflow only. Fonts affect the result. Text scaling differs from browser zoom
+          and a fit does not establish accessibility.
+        </p>
+        <a href="https://www.w3.org/WAI/WCAG22/Techniques/failures/F69"
+          >Read W3C guidance on clipped text</a
+        >
+      </details>
+      <div class="links">
+        <a
+          href="https://github.com/ThamaraiselvanS2005/prism/releases/download/v0.5.0-beta.2/Prism-Compare.html"
+          >Download offline report comparison</a
+        ><a href="https://github.com/ThamaraiselvanS2005/prism/blob/main/START-HERE.md"
+          >Run a local scan</a
+        ><a href="https://github.com/ThamaraiselvanS2005/prism/issues/new?template=bug.md"
+          >Report a mismatch</a
+        >
+      </div>
+      <small
+        >Uses built-in sample text only. No uploads or analytics in this demo. GitHub Pages logs
+        visits for security. Use invented data in public reports.</small
+      >
+    </main>
+    <script>
+      'use strict'
+      const byId = (id) => document.getElementById(id)
+      const labels = {
+        en: 'Continue to checkout',
+        ta: 'பணம் செலுத்தத் தொடரவும்',
+        de: 'Weiter zur Kasse',
+        hi: 'भुगतान के लिए आगे बढ़ें',
+        ar: 'المتابعة إلى الدفع',
+      }
+      const controls = ['lang', 'scale', 'width'].map(byId)
+      const [language, scale, width] = controls
+      function readHash() {
+        const args = new URLSearchParams(location.hash.slice(1))
+        for (const c of controls) {
+          const choice =
+            [...c.options].find((o) => o.value === args.get(c.id)) ||
+            [...c.options].find((o) => o.defaultSelected) ||
+            c.options[0]
+          c.value = choice.value
+        }
+        draw()
+      }
+      function measure() {
+        const report = (sample, out) => {
+          const excess = Math.max(0, sample.scrollWidth - sample.clientWidth)
+          const label = excess ? excess + ' px of overflow' : 'Fits horizontally'
+          out.classList.toggle('warn', excess > 0)
+          out.textContent = label
+          return label
+        }
+        const a = report(byId('broken'), byId('first')),
+          b = report(byId('fixed'), byId('second'))
+        const message =
+          language.selectedOptions[0].textContent +
+          ' at ' +
+          scale.value +
+          '% · Single line — ' +
+          a +
+          ' · Wrapping — ' +
+          b
+        if (byId('result').textContent !== message) byId('result').textContent = message
+      }
+      function draw() {
+        for (const node of [byId('broken'), byId('fixed')]) {
+          node.lang = language.value
+          node.dir = language.value === 'ar' ? 'rtl' : 'ltr'
+          node.textContent = labels[language.value]
+          node.style.width = width.value + 'px'
+          node.style.fontSize = Number(scale.value) / 100 + 'rem'
+        }
+        measure()
+      }
+      for (const c of controls)
+        c.onchange = () => {
+          draw()
+          const hash = new URLSearchParams(controls.map((c) => [c.id, c.value]))
+          history.replaceState(null, '', '#' + hash)
+        }
+      byId('reset').onclick = () => {
+        history.replaceState(null, '', '#')
+        readHash()
+      }
+      window.addEventListener('hashchange', readHash)
+      readHash()
+      new ResizeObserver(measure).observe(byId('broken'))
+      document.fonts.ready.then(measure)
+    </script>
+  </body>
+</html>
