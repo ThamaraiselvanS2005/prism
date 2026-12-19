@@ -174,6 +174,7 @@ main>img{object-fit:cover;width:100%;height:clamp(140px,45vw,232px);border-radiu
 article{min-width:0;padding:clamp(18px,4vw,34px)}
 small{font-size:14px;color:#18655b;font-weight:650}
 h1{font:600 clamp(27px,4vw,38px)/1.35 Georgia,serif;letter-spacing:-.03em;margin:6px 0}
+body:lang(hi),h1:lang(hi){font-family:"Noto Sans Devanagari","Nirmala UI",sans-serif;line-height:1.75;letter-spacing:normal}
 p{margin:0;color:${broken ? '#b2bdb9' : '#4a635e'}}
 ul{padding:0;display:flex;gap:8px;flex-wrap:wrap;list-style:none;margin:18px 0}
 li{background:#edf5ee;border-radius:8px;padding:6px 10px;font-size:14px;min-width:0}
