@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased · main
+
+- Flag a change in the control count or sampled keyboard path even if all previous issues have disappeared. Add fixed reason codes to the counts summary. The beta.2 download predates this check.
+- Compare a simulated missing checkout button with a corrected checkout. Show the direction of comparison and distinguish adjusted runs at 100% scale.
+- Try the multilingual checkout playground with no install. Change language, text size and available width, then share the URL containing only the selected presets.
+
 ## 0.5.0-beta.2 · 20 December 2026
 
 - Compare saved scans in a standalone offline page, the local workspace or a Node command.

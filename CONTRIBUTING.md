@@ -1,14 +1,26 @@
-# Contributing
+# Contribute to Prism
 
-Follow SETUP.md, create a topic branch and run npm test before and after the change. Reproduce a defect using a small fixture you have permission to share. For detection changes, include a failing example and a similar intentional layout that should pass. For UI changes, try the keyboard at 320px and desktop width. Include only sample data. Keep changes focused and explain limitations.
+## Five minutes, no installation
+
+Open the [Tamil checkout](https://thamaraiselvans2005.github.io/prism/#lang=ta&scale=200&width=232). Compare the two green labels at 100% and 200%. Can you read the last character in the wrapping example? Try keyboard navigation or another script. A report that everything worked on a named device is also useful in an existing test thread.
+
+**தமிழில் கருத்து தெரிவிக்கலாம்.** எழுத்து அளவை 200% ஆக மாற்றுங்கள். இரண்டாவது பெட்டியில் கடைசி எழுத்து வரை படிக்க முடிகிறதா? எந்தச் சாதனம், உலாவி மற்றும் மொழியில் சோதித்தீர்கள் என்று குறிப்பிடுங்கள். தனிப்பட்ட தகவல்களைப் பகிர வேண்டாம்.
+
+[Report a mismatch](https://github.com/ThamaraiselvanS2005/prism/issues/new?template=bug.md) with the language, size, width, browser and expected versus observed result. Use invented examples. Keep addresses, account details, raw reports and private screenshots out of public issues. See [security](SECURITY.md) and [conduct](CODE_OF_CONDUCT.md).
+
+## First code change
+
+1. Fork Prism and make a focused topic branch. For the comparison engine, Node 22+ is enough for **node --test tests/compare.test.mjs**.
+2. Reproduce the problem with a small synthetic fixture. Pair it with a similar case that should pass. Confirm the new test fails before changing behavior.
+3. If you edit comparison sources, run **node scripts/build-compare.mjs**, then **node scripts/build-compare.mjs --check**. Include generated changes. Never replace the bundled example inputs with personal reports.
+4. For a full check, follow [setup](SETUP.md), run **npm test** and **npm run self-test**. For UI changes, test narrow screens and keyboard navigation. Report any unavailable checks.
+5. Open a pull request explaining the user impact, evidence, remaining uncertainty and any screenshots made with invented data. Link the issue if one exists.
 
 ## Starter tasks
 
 - Verify the Tamil demo with a fluent reader. Record whether the visible action is clear and propose a shorter natural label with a meaning-preserving explanation.
 - Add tests for line-clamped text with an accessible disclosure and a deliberately hidden label.
 - Compare long German labels with and without overflow wrapping at 320px. Document browser and fonts.
-
-Use SECURITY.md for private reports. Follow CODE_OF_CONDUCT.md.
 
 ## Reproduce the current checks
 

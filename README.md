@@ -1,16 +1,37 @@
-# Prism 0.5.0-beta.2 · local interface testing
+# Prism · local accessibility and translation testing
 
-Find clipped translations, inspect keyboard focus and compare accessibility findings across screen sizes and languages.
+Find the checkout label that gets cut off at 200% text size. Compare keyboard paths and accessibility findings before and after a change. Prism runs on your computer using Playwright and axe-core.
 
-**Try Prism Compare without installing Node.** Download the [beta.2 ZIP](https://github.com/ThamaraiselvanS2005/prism/releases/tag/v0.5.0-beta.2), extract it and open **dist/Prism-Compare.html** in a desktop Chromium browser. The bundled English and Tamil checkout shows 19 occurrences disappearing. Choose **Reverse order** to see them return, then filter by language. The example works offline.
+**[Try the checkout in five languages](https://thamaraiselvans2005.github.io/prism/)** · [Download the public beta](https://github.com/ThamaraiselvanS2005/prism/releases/tag/v0.5.0-beta.2) · [First scan](START-HERE.md) · [Help test Prism](CONTRIBUTING.md)
 
-**Compare your own scans.** Use two full Prism 0.5.0 JSON exports with matching pages and settings. Keep the reports on your device. [Comparison guide](COMPARE.md) · [Test evidence](TEST_RESULTS.md) · [Contributing](CONTRIBUTING.md)
+[![Tamil checkout at 200% in the demonstration. A single line hides the end of the label. Wrapping restores the complete action.](docs/checkout-lab.png)](https://thamaraiselvans2005.github.io/prism/#lang=ta&scale=200&width=232)
 
-The beta tag identifies this distribution. The underlying scanner and JSON format remain at 0.5.0 for compatibility with earlier exports.
+<details>
+<summary><strong>Try it right here. Did fixing the button remove the warning?</strong></summary>
 
-[Interactive example](docs/Prism-Report.html) · [27-second walkthrough](docs/Prism-Demo.mp4) · [Transcript](docs/TRANSCRIPT.md) · [JSON](docs/Prism-Report.json) · [CSV](docs/Prism-Report.csv)
+Both versions below lose the warning. Only one checkout still works.
 
-![A checkout label fits initially and clips at double text size](docs/changes.png)
+| Change | Clipping warning | What to verify |
+| --- | --- | --- |
+| Let the label wrap | Gone | Read the last word. Tab to the button. |
+| Remove the button | Gone | The customer lost the way to pay. |
+
+On the main branch, open **dist/Prism-Compare.html** from an extracted copy and choose **Simulate missing button**. The counts stay the same as the corrected shop. The comparison asks for review because the control count and keyboard path changed.
+
+</details>
+
+## Choose a starting point
+
+| Goal | Start here |
+| --- | --- |
+| Explore clipping | [Open a Tamil example](https://thamaraiselvans2005.github.io/prism/#lang=ta&scale=200&width=232) and change the size. Only built-in text is used. For offline use, open **docs/index.html** from the [main ZIP](https://github.com/ThamaraiselvanS2005/prism/archive/refs/heads/main.zip). |
+| Compare two reports | [Download the offline beta.2 HTML](https://github.com/ThamaraiselvanS2005/prism/releases/download/v0.5.0-beta.2/Prism-Compare.html) and open it in a recent desktop Chromium browser. Reverse the bundled pair to reveal 19 occurrences, including 10 in Tamil. No Node installation needed. |
+| Check a page you control | [Set up the local scanner](SETUP.md) with Node 22+ and Chromium. Start with one language and one viewport. Review captured content before trusting results. |
+| Automate review | [Compare two matching exports](COMPARE.md) using Node. Exit 0 means no new findings under the checked conditions. An incomplete comparison needs review. |
+
+**Version note.** The published beta.2 and main use the 0.5.0 report format. The missing-button simulation and additional checks for changes in controls and keyboard paths are on main only. In beta.2, manually compare the controls even when the result appears clean.
+
+[27-second walkthrough](docs/Prism-Demo.mp4) · [Transcript](docs/TRANSCRIPT.md) · [Sample JSON](docs/Prism-Report.json) · [Test evidence](TEST_RESULTS.md) · [Report a mismatch](https://github.com/ThamaraiselvanS2005/prism/issues/new?template=bug.md)
 
 **Public beta.** Website mode does not run page scripts. Check the screenshot before interpreting results. If it only shows a loading message, the dashboard has not been tested. See [rendered snapshots](docs/SNAPSHOTS.md).
 
@@ -74,7 +95,7 @@ Run **npm run self-test** for a seven-step installation check using the bundled 
 
 After setup use `npm run demo` for a terminal example. Try [a developer-owned page and CI](docs/SNAPSHOTS.md). Use [the acceptance checklist](RELEASE_CHECKLIST.md) before release. Chromium on Linux was tested. Other desktop systems and actual phones need verification.
 
-Run **npm test** for the automated suite and **npm run matrix** for additional checks. See [test evidence](TEST_RESULTS.md), [architecture](docs/ARCHITECTURE.md), [limits](KNOWN_ISSUES.md), [contributing](CONTRIBUTING.md), [release notes](CHANGELOG.md) and [roadmap](ROADMAP.md). Prism is a working title. The draft MIT license covers project code. Dependencies retain their own licenses.
+Run **npm test** for the automated suite and **npm run matrix** for additional checks. See [test evidence](TEST_RESULTS.md), [architecture](docs/ARCHITECTURE.md), [limits](KNOWN_ISSUES.md), [contributing](CONTRIBUTING.md), [release notes](CHANGELOG.md) and [roadmap](ROADMAP.md). Prism is a working title. The MIT license covers project code. Dependencies retain their own licenses.
 
 ## Test your own product
 

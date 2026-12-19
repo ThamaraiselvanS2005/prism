@@ -1,5 +1,9 @@
 # Limits of the 0.5.0 preview
 
+## Comparing saved reports
+
+The beta.2 comparator can return exit 0 when a missing button removes the associated findings. Inspect the controls and keyboard trace in both original captures. Main adds a manual review state for changed control counts and sampled keyboard paths. Replacement content with the same control count and selectors may still escape detection. See [comparison guidance](COMPARE.md).
+
 ## Rendering
 
 - An authorized live application displayed only a loading message in four Windows scans. The beta now rejects short loading messages matching the page title, but it cannot detect every incomplete view. Website networking was tested with controlled DNS and HTTPS doubles and real browser rendering. Verify live redirects, TLS, fonts and layouts before making compatibility claims.
