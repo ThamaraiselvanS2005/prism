@@ -128,8 +128,16 @@ export async function keyboard(page, limit = 16) {
       document.body.prepend(start)
       start.focus({ preventScroll: true })
     }
+    // Headless browsers may wrap Shift+Tab directly to the last control.
+    // Keep the event until sampling so page handlers can cancel native Tab.
+    let tabEvent
+    function observeTab(event) {
+      if (event.key === 'Tab') tabEvent = event
+    }
+    window.addEventListener('keydown', observeTab, true)
     window.__prismFocus = {
       restore() {
+        window.removeEventListener('keydown', observeTab, true)
         start?.remove()
         if (document.activeElement !== initial) {
           document.activeElement?.blur()
@@ -230,12 +238,14 @@ export async function keyboard(page, limit = 16) {
           partial: visible && blocked > 0,
           unchanged,
           covering,
+          nativeTab: !!tabEvent && !tabEvent.defaultPrevented,
           escaped: !!modal && !modal.contains(el),
           composite: !!el.closest(composite),
         }
       },
     }
-    return { candidates, arrowReview, capped: count > 300, modal: !!modal }
+    const stops = [...before.keys()].filter((el) => el.tabIndex >= 0).length
+    return { stops, candidates, arrowReview, capped: count > 300, modal: !!modal }
   })
 
   try {
@@ -292,13 +302,22 @@ export async function keyboard(page, limit = 16) {
         )
       }
       const path = new Map()
+      let nativePath = true
       for (let step = 0; step < limit; step++) {
         await page.keyboard.press(direction)
         await page.waitForTimeout(32)
         const item = await page.evaluate(() => window.__prismFocus.sample())
         if (!item) break
         const { selector, rect, obscured, outside, unchanged } = item
+        nativePath = nativePath && item.nativeTab
         if (path.has(selector)) {
+          if (
+            nativePath && !inventory.capped && !inventory.modal &&
+            path.get(selector) === 0 && path.size === inventory.stops
+          ) {
+            keyboardNotes.push(direction + ' wrapped after all sampled controls. Verify exit manually.')
+            break
+          }
           const length = step - path.get(selector)
           keyboardNotes.push(
             direction +

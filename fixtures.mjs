@@ -221,6 +221,7 @@ button,.action{cursor:pointer;font-weight:600;white-space:normal}
 a{color:#183e38;font-weight:600;text-underline-offset:5px}
 .action{display:block;width:100%;margin-top:18px;text-align:center;text-decoration:none;background:#174f45;color:#fff;border:0}
 .broken .action{white-space:nowrap;width:232px;overflow:hidden;outline:none}
+.broken a.action:lang(ta){width:288px}
 .broken :is(a,button,select,input,[tabindex]){outline:none;outline-offset:0}
 .broken .faint{color:#b8c7bb}
 .total{padding-top:18px;margin-top:18px;border-top:1px solid #d5dcd3}
