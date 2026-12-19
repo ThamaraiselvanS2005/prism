@@ -205,6 +205,7 @@ header strong{font:700 28px/1.2 Georgia,serif;letter-spacing:-1px}
 header strong:before{content:"";display:inline-block;width:18px;height:18px;margin-inline-end:7px;border-radius:60% 10%;background:#dc5f3e}
 p,h1,h2{margin:0 0 12px}
 h1{font:600 clamp(30px,4vw,46px)/1.34 Georgia,serif}
+body:lang(hi),h1:lang(hi){font-family:"Noto Sans Devanagari","Nirmala UI",sans-serif;line-height:1.75}
 h2{font-size:21px}
 small,th{font-size:14px;font-weight:600}
 .grid{display:grid;grid-template-columns:1fr;gap:22px;align-items:start}
