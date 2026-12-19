@@ -6,7 +6,7 @@ import { readFile } from 'node:fs/promises'
 import { plan } from './runner.mjs'
 import { runBatch } from './batch.mjs'
 import { fileURLToPath } from 'node:url'
-const files = ['/index.html', '/app.css', '/app.js', '/report.js', '/catalog.js', '/report.css']
+const files = ['/compare.html','/compare.js','/compare.css','/comparison-ui.js','/comparison-data.js','/index.html', '/app.css', '/app.js', '/report.js', '/catalog.js', '/report.css']
 // A UTF-8 snapshot is limited again after decoding in plan(). JSON escaping
 // can use six bytes for each byte of the original text.
 const maxBody = Math.floor(6.1 * 1024 * 1024)

@@ -1,6 +1,12 @@
-# Prism 0.5.0 · local interface testing
+# Prism 0.5.0-beta.2 · local interface testing
 
-Find where a translated label stops fitting, compare the original and enlarged text, then check keyboard focus and accessibility in the same scan. Run locally with Node.js and Chromium. No account, subscription, API key or hosted scanner.
+Find clipped translations, inspect keyboard focus and compare accessibility findings across screen sizes and languages.
+
+**Try Prism Compare without installing Node.** Download the [beta.2 ZIP](https://github.com/ThamaraiselvanS2005/prism/releases/tag/v0.5.0-beta.2), extract it and open **dist/Prism-Compare.html** in a desktop Chromium browser. The bundled English and Tamil checkout shows 19 occurrences disappearing. Choose **Reverse order** to see them return, then filter by language. The example works offline.
+
+**Compare your own scans.** Use two full Prism 0.5.0 JSON exports with matching pages and settings. Keep the reports on your device. [Comparison guide](COMPARE.md) · [Test evidence](TEST_RESULTS.md) · [Contributing](CONTRIBUTING.md)
+
+The beta tag identifies this distribution. The underlying scanner and JSON format remain at 0.5.0 for compatibility with earlier exports.
 
 [Interactive example](docs/Prism-Report.html) · [27-second walkthrough](docs/Prism-Demo.mp4) · [Transcript](docs/TRANSCRIPT.md) · [JSON](docs/Prism-Report.json) · [CSV](docs/Prism-Report.csv)
 

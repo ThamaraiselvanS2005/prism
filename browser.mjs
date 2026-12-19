@@ -63,6 +63,11 @@ function checkProject() {
     'public/report.js',
     'public/report.css',
     'public/catalog.js',
+    'public/compare.html',
+    'public/compare.js',
+    'public/compare.css',
+    'public/comparison-data.js',
+    'public/comparison-ui.js',
   ]
   const missing = required.find((name) => !fileExists(join(directory, name)))
   if (missing) throw Error('Missing ' + missing + '. Extract the complete ZIP into a fresh folder.')

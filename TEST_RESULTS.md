@@ -1,5 +1,14 @@
 # Prism 0.5.0 · Test evidence
 
+## Comparison release · 0.5.0-beta.2
+
+The comparison suite covers matching, status codes, keyboard operation, offline behavior, safe counts output and integration with the local workspace. Run **npm test** after setup and **node scripts/build-compare.mjs --check** to verify the standalone page matches its sources. See [acceptance checks](ACCEPTANCE.md) for the scope.
+
+On Linux x64 with Node 24 and Chromium-compatible 158, the bundled shop pair produced 19 absent occurrences and zero additions. Reversing the inputs produced nine English and ten Tamil additions. The sample passed automated axe checks at 320, 768 and 1440 CSS pixels. Windows assistive technology testing and independent maintainer trials remain open. Automated checks alone cannot establish accessibility.
+
+## Earlier scanner evidence
+
+
 > These baseline results predate the beta update. A later Windows manual install passed all seven sample checks using Brave. The launchers were blocked on that PC. A live JavaScript application returned only its loading screen. See [known issues](KNOWN_ISSUES.md).
 
 19 December 2026. Linux x86-64, Node 24.24.0, Playwright 1.66.1, axe-core 4.14.1, Chromium 158.0.8127.0 selected through CHROME_PATH. The Playwright download previously returned HTTP 403 here. No executable ships in the archive. Browser versions and installed fonts can change results. No independent website was supplied for testing.

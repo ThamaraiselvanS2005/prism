@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.5.0-beta.2 · 20 December 2026
+
+- Compare saved scans in a standalone offline page, the local workspace or a Node command.
+- Match occurrences by rule, category and selector within equivalent test conditions. Keep duplicate counts and flag severity increases.
+- Block incomplete comparisons and distinguish review cases from clean results. Export aggregate counts without selectors or URLs.
+- Keep the 0.5.0 scanner and report version. See [comparison limits](COMPARE.md) before interpreting differences.
+
 ## 0.5.0 · release candidate · 19 December 2026
 
 - Review longer English actions in localized controls, detect duplicate dictionary keys and test language-specific URLs.
