@@ -112,6 +112,71 @@ test('the distributed comparison matches its sources and fixtures', () => {
 
 test('Tamil and English deltas stay separate when reversing the sample', () => {
   const result = engine.compare(b, a)
-  assert.equal(result.rows.filter((row) => row.run.lang === 'ta' && row.state === 'added').length, 10)
-  assert.equal(result.rows.filter((row) => row.run.lang === 'en' && row.state === 'added').length, 9)
+  assert.equal(
+    result.rows.filter((row) => row.run.lang === 'ta' && row.state === 'added').length,
+    10,
+  )
+  assert.equal(
+    result.rows.filter((row) => row.run.lang === 'en' && row.state === 'added').length,
+    9,
+  )
+})
+
+test('losing a checkout control cannot silently pass as remediation', () => {
+  const next = structuredClone(b)
+  const r = next.runs[0]
+  r.structure.controls--
+  r.focusOrder = r.focusOrder.filter((s) => s.selector !== '#action')
+  const { summary } = engine.compare(a, next)
+  assert.equal(summary.counts.absent, 19)
+  assert.equal(summary.exit, 2)
+  assert.deepEqual(summary.runs[0].reasons, ['control-count', 'focus-path'])
+  assert.equal(summary.runs[1].caution, false)
+  assert.equal(engine.compare(next, a).summary.exit, 2)
+})
+
+test('flag a changed keyboard sequence even when control counts match', () => {
+  for (const change of [
+    (r) => r.focusOrder.reverse(),
+    (r) => (r.focusOrder[0].selector = '#PRIVATE'),
+    (r) => (r.focusOrder[0].direction = 'Shift+Tab'),
+  ]) {
+    const s = diff(edit(change))
+    assert.equal(s.exit, 2)
+    assert.deepEqual(s.runs[0].reasons, ['focus-path'])
+    assert.doesNotMatch(JSON.stringify(s), /PRIVATE|#qty|#action/)
+  }
+  assert.equal(diff(edit((r) => r.focusOrder[0].rect.x++)).exit, 0)
+})
+
+test('incomplete focus coverage and missing evidence are explicit', () => {
+  for (const change of [
+    (r) => delete r.structure,
+    (r) => delete r.focusOrder,
+    (r) => (r.focusOrder = []),
+    (r) =>
+      r.keyboardNotes.push(
+        'Tab stopped at the 16-step limit. Additional controls may be untested.',
+      ),
+    (r) =>
+      r.keyboardNotes.push(
+        'Initial focus could not be restored. Inspect the resulting page state.',
+      ),
+  ]) {
+    assert.equal(diff(edit(change)).exit, 2)
+  }
+  const off = edit((r) => {
+    r.settings.keyboard = false
+    delete r.focusOrder
+    delete r.keyboardNotes
+  })
+  assert.equal(engine.compare(off, off).summary.exit, 0)
+  for (const change of [
+    (r) => (r.focusOrder = [null]),
+    (r) => (r.structure.controls = -1),
+    (r) => (r.keyboardNotes = [{}]),
+    (r) => (r.focusOrder = Array(97).fill(r.focusOrder[0])),
+  ]) {
+    assert.throws(() => diff(edit(change)))
+  }
 })

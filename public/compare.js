@@ -128,6 +128,21 @@ const PrismCompare = (() => {
           r.warnings.every((x) => str(x, 2048)),
       )
       check(integer(r.failed, 0, 100000) && (!r.failed || r.issues.length > 0))
+      if (r.structure !== undefined)
+        check(obj(r.structure) && integer(r.structure.controls, 0, 10000))
+      if (r.focusOrder !== undefined)
+        check(
+          Array.isArray(r.focusOrder) &&
+            r.focusOrder.length <= 96 &&
+            r.focusOrder.every(
+              (step) =>
+                obj(step) &&
+                ['Tab', 'Shift+Tab'].includes(step.direction) &&
+                str(step.selector, 2048),
+            ),
+        )
+      if (r.keyboardNotes !== undefined)
+        check(Array.isArray(r.keyboardNotes) && r.keyboardNotes.every((note) => str(note, 2048)))
       const id = key(r, sameView)
       check(!map.has(id), 'Duplicate run. Keep only one run per test condition.')
       for (const i of r.issues) {
@@ -177,6 +192,35 @@ const PrismCompare = (() => {
       }
     }
   }
+  // The CLI and downloaded summary expose only fixed codes, never captured values.
+  function reviewReasons(x, y) {
+    const reasons = []
+    if ([x, y].some((r) => r.status !== 'Completed' || r.warnings.length))
+      reasons.push('scan-warning')
+    if (x.source === 'snapshot') reasons.push('snapshot')
+    if (x.language !== y.language) reasons.push('language')
+    if (!x.structure || !y.structure) reasons.push('missing-structure')
+    else if (x.structure.controls !== y.structure.controls) reasons.push('control-count')
+    if (x.settings.keyboard && x.settings.accessibility) {
+      // Ignore geometry changes as the layout may legitimately have been repaired.
+      const path = (r) => pack(r.focusOrder.map((s) => [s.direction, s.selector]))
+      if (!x.focusOrder || !y.focusOrder) reasons.push('missing-focus')
+      else if (path(x) !== path(y)) reasons.push('focus-path')
+      if (
+        [x, y].some(
+          (r) =>
+            !r.focusOrder?.length ||
+            r.keyboardNotes?.some((note) =>
+              /-step limit|could not be restored|first 300 candidates|outside both samples/.test(
+                note,
+              ),
+            ),
+        )
+      )
+        reasons.push('focus-coverage')
+    }
+    return reasons
+  }
   function compare(before, after, { sameView = false } = {}) {
     const a = index(before, sameView),
       b = index(after, sameView)
@@ -190,10 +234,8 @@ const PrismCompare = (() => {
     let limited = false
     for (const [id, x] of a) {
       const y = b.get(id)
-      const caution =
-        [x, y].some(
-          (r) => r.status !== 'Completed' || r.warnings.length || r.source === 'snapshot',
-        ) || x.language !== y.language
+      const reasons = reviewReasons(x, y)
+      const caution = reasons.length > 0
       limited ||= caution
       const run = {
         lang: x.lang,
@@ -204,6 +246,7 @@ const PrismCompare = (() => {
         before: x.issues.length,
         after: y.issues.length,
         caution,
+        reasons,
       }
       runs.push(run)
       pair(x.issues, y.issues, (state, old, now) => {

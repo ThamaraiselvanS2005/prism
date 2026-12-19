@@ -8,6 +8,18 @@
     retained: 'Still present',
     absent: 'No longer seen',
   }
+  const guidance = {
+    'control-count':
+      'The number of controls changed. Check that the intended actions are still present.',
+    'focus-path': 'The keyboard path changed. Compare Tab and Shift+Tab on both pages.',
+    'missing-focus': 'A keyboard trace is missing. Repeat both scans with keyboard checks enabled.',
+    'focus-coverage':
+      'Keyboard coverage was limited. Check for missed controls and verify focus manually.',
+    'missing-structure': 'The control count is missing. Check that the same page loaded.',
+    'scan-warning': 'Read the warnings in the original scan.',
+    snapshot: 'Check both HTML captures against the original page.',
+    language: 'The declared language changed. Check that the correct translation loaded.',
+  }
   const names = new Intl.DisplayNames(['en'], { type: 'language' })
   let pair,
     result,
@@ -28,6 +40,7 @@
     pair = result = null
     reverse = example = false
     el('result').hidden = el('error').hidden = true
+    el('direction').textContent = ''
     for (const id of ['list', 'notice', 'error', 'locale', 'stats', 'bars', 'showing'])
       el(id).replaceChildren()
     el('filter').value = el('find').value = ''
@@ -43,7 +56,17 @@
     el('error').textContent = message
   }
   function description(r) {
-    return names.of(r.lang) + ' · ' + r.width + ' × ' + r.height + ' · ' + r.scale + '%'
+    return (
+      names.of(r.lang) +
+      ' · ' +
+      r.width +
+      ' × ' +
+      r.height +
+      ' · ' +
+      r.scale +
+      '%' +
+      (r.variant === 'Single' ? '' : ' · ' + r.variant)
+    )
   }
   function list() {
     if (!result) return
@@ -90,7 +113,11 @@
     const notice = el('notice')
     notice.className = exit === 0 ? '' : 'review'
     notice.textContent =
-      (example ? 'Shop example · ' : 'Your reports · ') +
+      (example
+        ? limited
+          ? 'Missing button simulation · '
+          : 'Shop example · '
+        : 'Your reports · ') +
       (reverse ? 'Reversed · ' : '') +
       runs.length +
       ' matched runs. ' +
@@ -102,6 +129,9 @@
             ? 'Severity or confidence changed. Review the details.'
             : 'No new or higher-severity findings.')
     el('result').hidden = false
+    el('direction').textContent = reverse
+      ? 'Showing After → Before. Reverse again to restore the original order.'
+      : 'Showing Before → After.'
     el('stats').replaceChildren()
     for (const k of Object.keys(labels)) add(add(el('stats'), 'div', labels[k]), 'b', counts[k])
     el('bars').replaceChildren()
@@ -114,6 +144,8 @@
       for (const n of [r.before, r.after])
         add(lines, 'div', '', 'track').style.width = (n / max) * 100 + '%'
       add(row, 'b', r.before + ' → ' + r.after)
+      if (r.reasons.length)
+        add(row, 'p', r.reasons.map((code) => guidance[code]).join(' '), 'advice')
     }
     el('locale').replaceChildren(new Option('All languages', ''))
     for (const code of new Set(runs.map((r) => r.lang)))
@@ -168,21 +200,43 @@
     list()
   }
   el('sample').onclick = exampleView
+  el('missing').onclick = () => {
+    reset(true)
+    example = true
+    pair = structuredClone(PrismSamples)
+    // Simulate lost coverage without altering the bundled measurements.
+    for (const run of pair[1].runs) {
+      run.structure.controls--
+      run.focusOrder = run.focusOrder.filter((s) => s.selector !== '#action')
+    }
+    draw()
+  }
   el('clear').onclick = () => {
     reset(true)
     el('notice').textContent = 'Cleared. Choose two reports or load the example.'
   }
   el('compare').onclick = load
   el('swap').onclick = () => {
+    if (!pair) return
     pair = [pair[1], pair[0]]
     reverse = !reverse
     draw()
   }
   el('save').onclick = () => {
+    if (!result) return
     const url = URL.createObjectURL(
-      new Blob([JSON.stringify({ ...result.summary, example, reverse }, null, 2)], {
-        type: 'application/json',
-      }),
+      new Blob(
+        [
+          JSON.stringify(
+            { ...result.summary, example, reverse, simulated: example && result.summary.limited },
+            null,
+            2,
+          ),
+        ],
+        {
+          type: 'application/json',
+        },
+      ),
     )
     const link = document.createElement('a')
     link.href = url

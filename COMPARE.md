@@ -1,5 +1,29 @@
 # Compare two Prism scans
 
+## When a lower count needs review
+
+**Main branch only.** Choose **Simulate missing button**. This alters a copy of the sample evidence to model the checkout action disappearing. The example contains the same 19 missing occurrences as the corrected shop, but the control count and keyboard traces now disagree. Inspect both pages before accepting the change. Choose **Load example** to restore the recorded pair.
+
+In the beta.2 release the same comparison can exit 0. Check both keyboard paths manually or use main for this additional safeguard. A path change can be intentional. A selector rename or revised tab order can trigger review. Matching counts and paths cannot prove that the intended content loaded.
+
+### Reading the counts summary
+
+Every run on main includes a **reasons** array. Values come from a fixed list. The file excludes captured selectors, action names and focus traces. The browser adds **example**, **reverse** and **simulated** flags. Existing counts and exit codes remain in place.
+
+| Reason | Check |
+| --- | --- |
+| control-count | Check for added or missing actions, fields and links. |
+| focus-path | Trace Tab and Shift+Tab in both versions, including the way out of dialogs. |
+| missing-focus, focus-coverage | Repeat with tracing enabled, increase the step limit or test manually. |
+| missing-structure, scan-warning | Inspect both screens for loading states and missing content. |
+| language, snapshot | Verify the language and page identity. |
+
+### Try a pair in CI without installing packages
+
+From a checkout of Prism with Node 22 or newer, run **node scripts/compare.mjs examples/before.json examples/after.json**. Swap the paths to exercise a regression. To use your own captures, keep matching reports outside the repository. Preserve exit 2 as manual review in CI. Never upload raw exports to public job logs.
+
+## Offline page
+
 Open **dist/Prism-Compare.html** in a recent desktop Chromium browser after extracting the archive. The example loads locally. Select **Reverse order** to see the same checkout change from 19 missing occurrences to 19 new occurrences. Select Tamil to isolate the two Tamil runs. **Save counts** always covers the entire comparison, including rows hidden by filters. **Clear** removes the selected reports from the page. Close the tab when done.
 
 ## Use your own reports

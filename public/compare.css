@@ -281,3 +281,17 @@ details {
     padding-top: 24px;
   }
 }
+.advice {
+  grid-column: 1 / -1;
+  margin: 0;
+  padding: 10px 14px;
+  color: #75430e;
+  background: #fff4df;
+  border-left: 3px solid #ae630a;
+}
+.entry > div,
+.bar > span,
+#stats > div {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}

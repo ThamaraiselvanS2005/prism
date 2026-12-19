@@ -32,8 +32,8 @@ test('offline keyboard workflow, Tamil filter, CLI parity and counts privacy', a
     await p.press('#save', 'Enter')
     return JSON.parse(await readFile(await (await job).path(), 'utf8'))
   }
-  const { example, reverse, ...summary } = await download()
-  assert.ok(example && reverse)
+  const { example, reverse, simulated, ...summary } = await download()
+  assert.ok(example && reverse && !simulated)
   const cli = spawnSync(process.execPath, [
     'scripts/compare.mjs',
     'examples/after.json',
@@ -72,6 +72,7 @@ test('responsive comparison with automated accessibility checks', async (t) => {
   const p = await setup(t)
   await p.goto(url)
   await p.addScriptTag({ content: axe.source })
+  await p.click('#missing')
   for (const width of [320, 768, 1440]) {
     await p.setViewportSize({ width, height: 850 })
     assert.ok(
@@ -95,4 +96,44 @@ test('Prism opens hosted comparison in a separate tab', async (t) => {
   const tab = await opened
   await tab.waitForSelector('#stats b', { timeout: 4000 })
   assert.match(await tab.innerText('#notice'), /4 matched/)
+})
+
+test('demo distinguishes the same counts with and without the checkout button', async (t) => {
+  const p = await setup(t)
+  await p.context().setOffline(true)
+  await p.goto(url)
+  const counts = await p.locator('#stats b').allTextContents()
+  await p.press('#missing', 'Enter')
+  assert.deepEqual(await p.locator('#stats b').allTextContents(), counts)
+  assert.match(await p.innerText('#notice'), /simulation.*Limited evidence/)
+  assert.match(await p.innerText('#bars'), /number of controls changed.*keyboard path changed/)
+  const job = p.waitForEvent('download', { timeout: 5000 })
+  await p.press('#save', 'Enter')
+  const data = JSON.parse(await readFile(await (await job).path(), 'utf8'))
+  assert.ok(data.simulated && data.limited && data.exit === 2)
+  assert.doesNotMatch(JSON.stringify(data), /#action|#qty/)
+  await p.press('#swap', 'Enter')
+  assert.match(await p.innerText('#direction'), /After → Before/)
+  await p.press('#sample', 'Enter')
+  assert.match(await p.innerText('#direction'), /Before → After/)
+  assert.doesNotMatch(await p.innerText('#notice'), /simulation|Limited evidence/)
+  assert.equal(await p.locator('.advice').count(), 0)
+  await p.click('#clear')
+  assert.equal(await p.textContent('#direction'), '')
+})
+
+test('real captures of the same form with one action removed require manual review', async () => {
+  const { scanSnapshot } = await import('../scripts/audit.mjs')
+  const { default: engine } = await import('../public/compare.js')
+  const capture = (button) =>
+    scanSnapshot(
+      `<!doctype html><html lang="en"><title>Order</title><main><h1>Check your order</h1><p>Review the quantity and shipping address before continuing to payment.</p><label>Quantity <input id="qty" type="number" value="1"></label>${button}</main></html>`,
+      { authorized: true, baseline: false, settings: { scale: 100 } },
+    )
+  const a = await capture('<button id="pay">Continue to payment</button>')
+  const b = await capture('')
+  const { summary } = engine.compare(a, b, { sameView: true })
+  assert.equal(summary.exit, 2)
+  for (const reason of ['control-count', 'focus-path', 'snapshot'])
+    assert.ok(summary.runs[0].reasons.includes(reason), reason)
 })

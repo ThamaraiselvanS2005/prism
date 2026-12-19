@@ -1,5 +1,11 @@
 # Prism 0.5.0 · Test evidence
 
+## Main branch · missing action reproduction
+
+A synthetic checkout lost a control and two keyboard stops while its issue totals matched the corrected checkout. The beta.2 comparator returned exit 0. On main this requires exit 2 with control-count and focus-path reasons. The regression suite covers both edited fixtures and a new pair of browser captures. It also checks that moving a control without changing its identity or path does not by itself trigger review.
+
+Run **node --test tests/compare.test.mjs** for the dependency-free tests. After [setup](SETUP.md), run **node --test tests/compare-ui.test.mjs tests/playground.test.mjs**. The latter covers five languages × three text sizes × three maximum widths × three viewports, including Arabic direction, reset and bookmark restoration. It checks actual browser geometry rather than relying on identical fonts. These are synthetic cases. They establish neither demand nor conformance.
+
 ## Comparison release · 0.5.0-beta.2
 
 The comparison suite covers matching, status codes, keyboard operation, offline behavior, safe counts output and integration with the local workspace. Run **npm test** after setup and **node scripts/build-compare.mjs --check** to verify the standalone page matches its sources. See [acceptance checks](ACCEPTANCE.md) for the scope.
