@@ -119,42 +119,71 @@ const require = createRequire(import.meta.url)
 let selected
 export function browserPath() {
   if (selected) return selected.executablePath
-  return chooseBrowser(process.platform, process.env, require('playwright').chromium.executablePath())
+  return chooseBrowser(
+    process.platform,
+    process.env,
+    require('playwright').chromium.executablePath(),
+  )
 }
 
 // An executable on disk can be corrupt or unable to start under the local sandbox.
 export async function verifyCandidate(chromium, paths, log = console.log) {
+  let retried = false
   for (const executablePath of paths) {
     const label = executablePath
-      ? { 'brave.exe': 'Brave', 'chrome.exe': 'Chrome or Chromium', 'msedge.exe': 'Microsoft Edge' }[
-          win32.basename(executablePath).toLowerCase()
-        ] || 'local browser'
+      ? {
+          'brave.exe': 'Brave',
+          'chrome.exe': 'Chrome or Chromium',
+          'msedge.exe': 'Microsoft Edge',
+        }[win32.basename(executablePath).toLowerCase()] || 'local browser'
       : 'Playwright default Chromium'
-    let browser
-    try {
-      browser = await chromium.launch({
-        executablePath,
-        chromiumSandbox: true,
-        timeout: 10000,
-        args: ['--disable-background-networking', '--host-resolver-rules=MAP * ~NOTFOUND'],
-      })
-      const page = await browser.newPage({
-        offline: true,
-        serviceWorkers: 'block',
-        viewport: { width: 320, height: 480 },
-      })
-      await page.setContent('<title>Prism</title><main>Offline renderer check</main>', {
-        timeout: 5000,
-      })
-      if ((await page.title()) !== 'Prism') throw Error()
-      const screenshot = await page.screenshot({ type: 'jpeg', timeout: 5000 })
-      if (!screenshot.length) throw Error()
-      log('Offline rendering and screenshot OK. Chromium ' + browser.version() + ' via ' + label)
-      return { executablePath }
-    } catch {
-      log('Browser unavailable or unable to render: ' + label)
-    } finally {
-      await browser?.close().catch(() => {})
+    // A cold renderer can exceed its first timeout. Keep a single retry budget
+    // across all candidates and never retry a denial or a broken executable.
+    for (;;) {
+      let browser
+      let stage = 'launch'
+      try {
+        browser = await chromium.launch({
+          executablePath,
+          chromiumSandbox: true,
+          timeout: 10000,
+          args: ['--disable-background-networking', '--host-resolver-rules=MAP * ~NOTFOUND'],
+        })
+        stage = 'offline page'
+        const page = await browser.newPage({
+          offline: true,
+          serviceWorkers: 'block',
+          viewport: { width: 320, height: 480 },
+        })
+        stage = 'render'
+        await page.setContent('<title>Prism</title><main>Offline renderer check</main>', {
+          timeout: 5000,
+        })
+        if ((await page.title()) !== 'Prism') throw Error()
+        stage = 'screenshot'
+        const screenshot = await page.screenshot({ type: 'jpeg', timeout: 5000 })
+        if (!screenshot.length) throw Error()
+        log('Offline rendering and screenshot OK. Chromium ' + browser.version() + ' via ' + label)
+        return { executablePath }
+      } catch (error) {
+        // Raw browser errors may include profile directories and command lines.
+        if (error?.name === 'TimeoutError' && !retried) {
+          retried = true
+          log(label + ' timed out during ' + stage + '. Retrying once with the same sandbox.')
+          continue
+        }
+        log(
+          'Browser unavailable or unable to render: ' +
+            label +
+            ' (' +
+            stage +
+            (error?.name === 'TimeoutError' ? ' timeout' : ' failed') +
+            ')',
+        )
+        break
+      } finally {
+        await browser?.close().catch(() => {})
+      }
     }
   }
   throw Error(
