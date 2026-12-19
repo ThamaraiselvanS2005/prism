@@ -1,0 +1,49 @@
+Tamil text size | ta | 360x800 | lab | portfolio | Original | Completed | 100% text | focus 0 | sampled text nodes 6 | color-contrast@p | 
+Tamil text size | ta | 360x800 | lab | portfolio | Adjusted | Completed | 200% text | focus 0 | sampled text nodes 6 | text-clip@#action, color-contrast@p | 
+Tamil text size | ta | 360x800 | lab-fixed | portfolio | Original | Completed | 100% text | focus 0 | sampled text nodes 6 | no findings | 
+Tamil text size | ta | 360x800 | lab-fixed | portfolio | Adjusted | Completed | 200% text | focus 0 | sampled text nodes 6 | no findings | 
+German expansion | de | 360x800 | lab | portfolio | Original | Completed | 100% text | focus 0 | sampled text nodes 5 | color-contrast@p | 
+German expansion | de | 360x800 | lab | portfolio | Adjusted | Completed | 100% text, +50% simulated | focus 0 | sampled text nodes 5 | text-clip@#action, color-contrast@p | 
+German expansion | de | 360x800 | lab-fixed | portfolio | Original | Completed | 100% text | focus 0 | sampled text nodes 5 | no findings | 
+German expansion | de | 360x800 | lab-fixed | portfolio | Adjusted | Completed | 100% text, +50% simulated | focus 0 | sampled text nodes 5 | no findings | 
+Arabic direction | ar | 1440x900 | lab | dashboard | Original | Completed | 100% text | focus 0 | sampled text nodes 4 | color-contrast@p, select-name@#projects | 
+Arabic direction | ar | 1440x900 | lab | dashboard | Adjusted | Completed | 100% text, forced RTL | focus 0 | sampled text nodes 4 | color-contrast@p, select-name@#projects | 
+Arabic direction | ar | 1440x900 | lab-fixed | dashboard | Original | Completed | 100% text | focus 0 | sampled text nodes 4 | no findings | 
+Arabic direction | ar | 1440x900 | lab-fixed | dashboard | Adjusted | Completed | 100% text, forced RTL | focus 0 | sampled text nodes 4 | no findings | 
+Hindi spacing | hi | 360x800 | demo | booking | Original | Completed | 100% text | focus 0 | sampled text nodes 3 | text-clip@#book, color-contrast@p, label@#guests | 
+Hindi spacing | hi | 360x800 | demo | booking | Adjusted | Completed | 100% text, spacing preset | focus 0 | sampled text nodes 3 | text-clip@#book, color-contrast@p, label@#guests | 
+Hindi spacing | hi | 360x800 | fixed | booking | Original | Completed | 100% text | focus 0 | sampled text nodes 3 | no findings | 
+Hindi spacing | hi | 360x800 | fixed | booking | Adjusted | Completed | 100% text, spacing preset | focus 0 | sampled text nodes 3 | no findings | 
+English keyboard | en | 1440x900 | lab | account | Original | Completed | 100% text | focus 0 | sampled text nodes 3 | label@#mail | 
+English keyboard | en | 1440x900 | lab | account | Adjusted | Completed | 100% text, keyboard | focus 8 | sampled text nodes 3 | label@#mail, focus-indicator@#mail, focus-indicator@#pass, focus-indicator@#action, focus-indicator@#register | 
+English keyboard | en | 1440x900 | lab-fixed | account | Original | Completed | 100% text | focus 0 | sampled text nodes 3 | no findings | 
+English keyboard | en | 1440x900 | lab-fixed | account | Adjusted | Completed | 100% text, keyboard | focus 8 | sampled text nodes 3 | no findings | 
+Tamil line height + spacing | ta | 768x1024 | lab | dashboard | Original | Completed | 100% text | focus 0 | sampled text nodes 4 | color-contrast@p, select-name@#projects | 
+Tamil line height + spacing | ta | 768x1024 | lab | dashboard | Adjusted | Completed | 100% text, spacing preset | focus 0 | sampled text nodes 4 | text-clip@#action, color-contrast@p, select-name@#projects | 
+Tamil line height + spacing | ta | 768x1024 | lab-fixed | dashboard | Original | Completed | 100% text | focus 0 | sampled text nodes 4 | no findings | 
+Tamil line height + spacing | ta | 768x1024 | lab-fixed | dashboard | Adjusted | Completed | 100% text, spacing preset | focus 0 | sampled text nodes 4 | no findings | 
+Arabic RTL and text size | ar | 360x800 | lab | store | Original | Completed | 100% text | focus 0 | sampled text nodes 5 | label@#qty, solid-contrast@html:nth-child(1) > body:nth-child(2) > main:nth-child(2) > div:nth-child(1) > article:nth-child(1) > p:nth-child(3) | 
+Arabic RTL and text size | ar | 360x800 | lab | store | Adjusted | Completed | 200% text, forced RTL | focus 0 | sampled text nodes 5 | text-clip@#action, label@#qty, solid-contrast@html:nth-child(1) > body:nth-child(2) > main:nth-child(2) > div:nth-child(1) > article:nth-child(1) > p:nth-child(3) | 
+Arabic RTL and text size | ar | 360x800 | lab-fixed | store | Original | Completed | 100% text | focus 0 | sampled text nodes 5 | no findings | 
+Arabic RTL and text size | ar | 360x800 | lab-fixed | store | Adjusted | Completed | 200% text, forced RTL | focus 0 | sampled text nodes 5 | no findings | 
+German letter spacing preset | de | 1440x900 | demo | booking | Original | Completed | 100% text | focus 0 | sampled text nodes 3 | text-clip@#book, color-contrast@p, label@#guests | 
+German letter spacing preset | de | 1440x900 | demo | booking | Adjusted | Completed | 100% text, spacing preset | focus 0 | sampled text nodes 3 | text-clip@#book, color-contrast@p, label@#guests | 
+German letter spacing preset | de | 1440x900 | fixed | booking | Original | Completed | 100% text | focus 0 | sampled text nodes 3 | no findings | 
+German letter spacing preset | de | 1440x900 | fixed | booking | Adjusted | Completed | 100% text, spacing preset | focus 0 | sampled text nodes 3 | no findings | 
+Malayalam capped height | ml | 360x800 | demo | booking | Original | Completed | 100% text | focus 0 | sampled text nodes 3 | text-clip@#book, label@#guests, solid-contrast@html:nth-child(1) > body:nth-child(2) > main:nth-child(2) > article:nth-child(2) > p:nth-child(3) | 
+Malayalam capped height | ml | 360x800 | demo | booking | Adjusted | Completed | 200% text | focus 0 | sampled text nodes 3 | text-clip@#book, label@#guests, solid-contrast@html:nth-child(1) > body:nth-child(2) > main:nth-child(2) > article:nth-child(2) > p:nth-child(3) | 
+Malayalam capped height | ml | 360x800 | fixed | booking | Original | Completed | 100% text | focus 0 | sampled text nodes 3 | no findings | 
+Malayalam capped height | ml | 360x800 | fixed | booking | Adjusted | Completed | 200% text | focus 0 | sampled text nodes 3 | no findings | 
+Telugu spacing | te | 360x800 | demo | booking | Original | Completed | 100% text | focus 0 | sampled text nodes 3 | text-clip@#book, label@#guests, solid-contrast@html:nth-child(1) > body:nth-child(2) > main:nth-child(2) > article:nth-child(2) > p:nth-child(3) | 
+Telugu spacing | te | 360x800 | demo | booking | Adjusted | Completed | 100% text, spacing preset | focus 0 | sampled text nodes 3 | text-clip@#book, label@#guests, solid-contrast@html:nth-child(1) > body:nth-child(2) > main:nth-child(2) > article:nth-child(2) > p:nth-child(3) | 
+Telugu spacing | te | 360x800 | fixed | booking | Original | Completed | 100% text | focus 0 | sampled text nodes 3 | no findings | 
+Telugu spacing | te | 360x800 | fixed | booking | Adjusted | Completed | 100% text, spacing preset | focus 0 | sampled text nodes 3 | no findings | 
+Kannada enlargement | kn | 360x800 | demo | booking | Original | Completed | 100% text | focus 0 | sampled text nodes 3 | text-clip@#book, color-contrast@p, label@#guests | 
+Kannada enlargement | kn | 360x800 | demo | booking | Adjusted | Completed | 200% text | focus 0 | sampled text nodes 3 | text-clip@#book, color-contrast@p, label@#guests | 
+Kannada enlargement | kn | 360x800 | fixed | booking | Original | Completed | 100% text | focus 0 | sampled text nodes 3 | no findings | 
+Kannada enlargement | kn | 360x800 | fixed | booking | Adjusted | Completed | 200% text | focus 0 | sampled text nodes 3 | no findings | 
+Japanese compact booking | ja | 320x568 | demo | booking | Original | Completed | 100% text | focus 0 | sampled text nodes 4 | text-clip@#book, color-contrast@p, label@#guests | 
+Japanese compact booking | ja | 320x568 | demo | booking | Adjusted | Completed | 150% text | focus 0 | sampled text nodes 4 | text-clip@#book, color-contrast@p, label@#guests | 
+Japanese compact booking | ja | 320x568 | fixed | booking | Original | Completed | 100% text | focus 0 | sampled text nodes 4 | no findings | 
+Japanese compact booking | ja | 320x568 | fixed | booking | Adjusted | Completed | 150% text | focus 0 | sampled text nodes 4 | no findings | 
+12 combinations, 48 planned scans, 0 failed assertions

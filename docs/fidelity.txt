@@ -1,0 +1,9 @@
+> prism-local-audit@0.5.0 fidelity
+> node scripts/fidelity.mjs
+
+360 false {"dims":[[360,2412],[360,2412]],"differentPixels":3767,"totalPixels":868320,"comparison":"inspect differences","status":"Completed with limitations","warningCount":1}
+360 true {"dims":[[360,2412],[360,2412]],"differentPixels":0,"totalPixels":868320,"comparison":"within tolerance","status":"Completed with limitations","warningCount":1}
+768 false {"dims":[[768,1762],[768,1762]],"differentPixels":4217,"totalPixels":1353216,"comparison":"inspect differences","status":"Completed with limitations","warningCount":1}
+768 true {"dims":[[768,1762],[768,1762]],"differentPixels":0,"totalPixels":1353216,"comparison":"within tolerance","status":"Completed with limitations","warningCount":1}
+1366 false {"dims":[[1366,1299],[1366,1299]],"differentPixels":4205,"totalPixels":1774434,"comparison":"inspect differences","status":"Completed with limitations","warningCount":1}
+1366 true {"dims":[[1366,1299],[1366,1299]],"differentPixels":0,"totalPixels":1774434,"comparison":"within tolerance","status":"Completed with limitations","warningCount":1}

@@ -1,0 +1,51 @@
+{
+  "regression": {
+    "TP": 15,
+    "TN": 15,
+    "FP": 0,
+    "FN": 0,
+    "duplicates": 0,
+    "misses": [],
+    "precision": 1,
+    "recall": 1
+  },
+  "evaluation": {
+    "TP": 10,
+    "TN": 15,
+    "FP": 0,
+    "FN": 0,
+    "duplicates": 0,
+    "misses": [],
+    "precision": 1,
+    "recall": 1
+  },
+  "finalEvaluation": {
+    "TP": 10,
+    "TN": 10,
+    "FP": 0,
+    "FN": 0,
+    "duplicates": 0,
+    "misses": [],
+    "precision": 1,
+    "recall": 1
+  },
+  "independentCheck": {
+    "TP": 8,
+    "TN": 10,
+    "FP": 0,
+    "FN": 2,
+    "duplicates": 0,
+    "misses": [
+      {
+        "label": "Continue to identity verification",
+        "expected": true
+      },
+      {
+        "label": "Reopen recent invoice",
+        "expected": true
+      }
+    ],
+    "precision": 1,
+    "recall": 0.8
+  }
+}

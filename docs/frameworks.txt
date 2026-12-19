@@ -1,0 +1,16 @@
+angular Original Completed with limitations [] [ 'Offline snapshot only. External assets and scripts cannot load.' ]
+angular Adjusted Completed with limitations [] [ 'Offline snapshot only. External assets and scripts cannot load.' ]
+angular 360 {"dims":[[360,800],[360,800]],"differentPixels":0,"totalPixels":288000,"comparison":"within tolerance","status":"Completed with limitations","warningCount":1}
+angular 768 {"dims":[[768,800],[768,800]],"differentPixels":0,"totalPixels":614400,"comparison":"within tolerance","status":"Completed with limitations","warningCount":1}
+angular 1366 {"dims":[[1366,800],[1366,800]],"differentPixels":0,"totalPixels":1092800,"comparison":"within tolerance","status":"Completed with limitations","warningCount":1}
+next Original Completed with limitations [] [ 'Offline snapshot only. External assets and scripts cannot load.' ]
+next Adjusted Completed with limitations [] [ 'Offline snapshot only. External assets and scripts cannot load.' ]
+next 360 {"dims":[[360,800],[360,800]],"differentPixels":0,"totalPixels":288000,"comparison":"within tolerance","status":"Completed with limitations","warningCount":1}
+next 768 {"dims":[[768,800],[768,800]],"differentPixels":0,"totalPixels":614400,"comparison":"within tolerance","status":"Completed with limitations","warningCount":1}
+next 1366 {"dims":[[1366,800],[1366,800]],"differentPixels":0,"totalPixels":1092800,"comparison":"within tolerance","status":"Completed with limitations","warningCount":1}
+vue 360 {"dims":[[360,800],[360,800]],"differentPixels":0,"totalPixels":288000,"comparison":"within tolerance","status":"Completed with limitations","warningCount":1}
+vue 768 {"dims":[[768,800],[768,800]],"differentPixels":0,"totalPixels":614400,"comparison":"within tolerance","status":"Completed with limitations","warningCount":1}
+vue 1366 {"dims":[[1366,800],[1366,800]],"differentPixels":0,"totalPixels":1092800,"comparison":"within tolerance","status":"Completed with limitations","warningCount":1}
+react 360 {"dims":[[360,800],[360,800]],"differentPixels":0,"totalPixels":288000,"comparison":"within tolerance","status":"Completed with limitations","warningCount":1}
+react 768 {"dims":[[768,800],[768,800]],"differentPixels":0,"totalPixels":614400,"comparison":"within tolerance","status":"Completed with limitations","warningCount":1}
+react 1366 {"dims":[[1366,800],[1366,800]],"differentPixels":0,"totalPixels":1092800,"comparison":"within tolerance","status":"Completed with limitations","warningCount":1}

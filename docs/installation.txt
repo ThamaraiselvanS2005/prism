@@ -1,0 +1,13 @@
+> prism-local-audit@0.5.0 self-test
+> node scripts/self-test.mjs
+
+Prism 0.5.0 / linux x64 / Node v24.24.0
+Chromium-compatible engine 158.0.8127.0
+PASS - Browser and dependencies
+PASS - Local workspace
+PASS - Checkout with known issues JSON export
+PASS - Checkout with known issues screenshots, keyboard and analysis
+PASS - Corrected checkout JSON export
+PASS - Corrected checkout screenshots, keyboard and analysis
+PASS - Shutdown and restart
+PASS - 7 checks completed. Two English and Tamil batches used bundled examples only.

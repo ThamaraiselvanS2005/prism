@@ -1,0 +1,17 @@
+TP filters ta 360 select-fit 1
+TN category es 430 select-fit 0
+TP side rail de 768 nested-clip 1
+TP compact lead ja 320 text-clip 1
+TN billing list fr 390 nested-clip 0
+TN article artwork en 768 text-clip 0
+TN compact carousel kn 320 nested-clip 0
+TN receipt truncation ar 360 text-clip 0
+TP sticky header hi 390 overlap 1
+TP translated popover ml 430 overlap 1
+TN inactive menu fr 360 overlap 0
+TP shipping form te 1366 placeholder-fit 1
+TN fluid column de 320 page-width 0
+TP status update ta 360 text-clip 1
+TP fixed help en 1440 offscreen-control 1
+TN deliberate rotation zh 768 overlap 0
+{"TP":8,"TN":8,"FP":0,"FN":0,"duplicates":0,"unsupported":0}

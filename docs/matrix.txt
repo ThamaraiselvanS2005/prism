@@ -1,0 +1,90 @@
+fixed ta 320 ok 
+fixed ta 360 ok 
+fixed ta 390 ok 
+fixed ta 430 ok 
+fixed ta 768 ok 
+fixed ta 1366 ok 
+fixed ta 1440 ok 
+fixed ta 1920 ok 
+fixed ta 412 ok 
+fixed ar 320 ok 
+fixed ar 360 ok 
+fixed ar 390 ok 
+fixed ar 430 ok 
+fixed ar 768 ok 
+fixed ar 1366 ok 
+fixed ar 1440 ok 
+fixed ar 1920 ok 
+fixed ar 412 ok 
+fixed en 320 ok 
+fixed en 360 ok 
+fixed en 390 ok 
+fixed en 430 ok 
+fixed en 768 ok 
+fixed en 1366 ok 
+fixed en 1440 ok 
+fixed en 1920 ok 
+fixed en 412 ok 
+fixed de 320 ok 
+fixed de 360 ok 
+fixed de 390 ok 
+fixed de 430 ok 
+fixed de 768 ok 
+fixed de 1366 ok 
+fixed de 1440 ok 
+fixed de 1920 ok 
+fixed de 412 ok 
+fixed hi 320 ok 
+fixed hi 360 ok 
+fixed hi 390 ok 
+fixed hi 430 ok 
+fixed hi 768 ok 
+fixed hi 1366 ok 
+fixed hi 1440 ok 
+fixed hi 1920 ok 
+fixed hi 412 ok 
+demo ta 320 ok text-clip,label,solid-contrast
+demo ta 360 ok text-clip,label,solid-contrast
+demo ta 390 ok text-clip,label,solid-contrast
+demo ta 430 ok text-clip,label,solid-contrast
+demo ta 768 ok text-clip,label,solid-contrast
+demo ta 1366 ok text-clip,label,solid-contrast
+demo ta 1440 ok text-clip,label,solid-contrast
+demo ta 1920 ok text-clip,label,solid-contrast
+demo ta 412 ok text-clip,label,solid-contrast
+demo ar 320 ok text-clip,label,solid-contrast
+demo ar 360 ok text-clip,label,solid-contrast
+demo ar 390 ok text-clip,label,solid-contrast
+demo ar 430 ok text-clip,label,solid-contrast
+demo ar 768 ok text-clip,label,solid-contrast
+demo ar 1366 ok text-clip,label,solid-contrast
+demo ar 1440 ok text-clip,label,solid-contrast
+demo ar 1920 ok text-clip,label,solid-contrast
+demo ar 412 ok text-clip,label,solid-contrast
+demo en 320 ok text-clip,color-contrast,label
+demo en 360 ok text-clip,color-contrast,label
+demo en 390 ok text-clip,color-contrast,label
+demo en 430 ok text-clip,color-contrast,label
+demo en 768 ok text-clip,color-contrast,label
+demo en 1366 ok text-clip,color-contrast,label
+demo en 1440 ok text-clip,color-contrast,label
+demo en 1920 ok text-clip,color-contrast,label
+demo en 412 ok text-clip,color-contrast,label
+demo de 320 ok text-clip,color-contrast,label
+demo de 360 ok text-clip,color-contrast,label
+demo de 390 ok text-clip,color-contrast,label
+demo de 430 ok text-clip,color-contrast,label
+demo de 768 ok text-clip,color-contrast,label
+demo de 1366 ok text-clip,color-contrast,label
+demo de 1440 ok text-clip,color-contrast,label
+demo de 1920 ok text-clip,color-contrast,label
+demo de 412 ok text-clip,color-contrast,label
+demo hi 320 ok text-clip,color-contrast,label
+demo hi 360 ok text-clip,color-contrast,label
+demo hi 390 ok text-clip,color-contrast,label
+demo hi 430 ok text-clip,color-contrast,label
+demo hi 768 ok text-clip,color-contrast,label
+demo hi 1366 ok text-clip,color-contrast,label
+demo hi 1440 ok text-clip,color-contrast,label
+demo hi 1920 ok text-clip,color-contrast,label
+demo hi 412 ok text-clip,color-contrast,label

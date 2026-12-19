@@ -1,0 +1,21 @@
+TP sticky actions overlap de 390 1
+TP fixed bar overlap en 768 1
+TP tile transform nested-clip ta 430 1
+TP dialog footer text-clip ar 768 1
+TP card grid nested-clip de 320 1
+TP short footer text-clip hi 360 1
+TP responsive heading text-clip ta 320 1
+TP cropped action text-clip ar 1366 1
+TN mobile drawer closed overlap en 320 0
+TN scrollable carousel nested-clip de 320 0
+TN decorative badge overlap fr 360 0
+TN collapsed details text-clip ta 390 0
+TN ellipsis needs manual review text-clip es 768 0
+TN accessible horizontal table page-width ja 320 0
+TN responsive grid page-width kn 430 0
+TN paired label overlap en 360 0
+TP holdout receipt page-width ml 360 1
+TP holdout pill text-clip te 412 1
+TN holdout flex wrap text-clip zh 360 0
+TN holdout pending status overlap en 1440 0
+{"TP":10,"TN":10,"FP":0,"FN":0,"duplicates":0}
