@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<title>Compare reports · Prism 0.5.0-beta.2</title>
+<title>Compare reports · Prism</title>
 <link rel="stylesheet" href="compare.css">
 <script defer src="compare.js"></script>
 <script defer src="comparison-data.js"></script>
@@ -25,16 +25,17 @@
 <p>For a website, match both the requested and final URLs. For offline HTML snapshots, verify the same view below. A snapshot always needs manual review.</p>
 <label><input id="same" type="checkbox"> I checked that both HTML snapshots show the same view.</label>
 </details>
-<div class="buttons"><button id="compare" class="primary">Compare files</button><button id="sample">Load example</button><button id="clear">Clear</button></div>
+<div class="buttons"><button id="compare" class="primary">Compare files</button><button id="sample">Load example</button><button id="missing">Simulate missing button</button><button id="clear">Clear</button></div>
 </section>
 <p role="alert" id="error" hidden></p>
 <div id="notice" role="status"></div>
 <section id="result" hidden aria-labelledby="resultTitle">
 <div class="heading"><h2 id="resultTitle">Comparison</h2><button id="swap">Reverse order</button><button id="save">Save counts</button></div>
+<p id="direction" class="hint"></p>
 <div id="stats"></div>
 <div class="card"><h3>Findings by run</h3>
 <div id="bars"></div>
-<p class="hint">Each bar uses the same scale. Before is grey, after is blue. Counts include repeated findings.</p></div>
+<p class="hint">Each bar uses the same scale. Grey is the starting scan and blue is the comparison. Counts include repeated findings.</p></div>
 <div class="card">
 <h3>Inspect findings</h3>
 <p>“No longer seen” can mean the selector changed. Verify the original screenshots before declaring a fix.</p>
