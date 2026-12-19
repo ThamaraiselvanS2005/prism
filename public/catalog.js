@@ -1,0 +1,199 @@
+// File contents stay in the local UI. Neither dictionary is sent to the service.
+function compareDictionaries(source, translation) {
+  const kind = (value) => (value === null ? 'null' : Array.isArray(value) ? 'array' : typeof value)
+  const isBranch = (value) => kind(value) === 'object' || kind(value) === 'array'
+  // Validate before comparison so a deep/oversized unmatched branch cannot bypass the budget.
+  function validate(input) {
+    if (kind(input) !== 'object') throw Error('Use a JSON object with translation keys.')
+    let count = 0,
+      strings = 0
+    function visit(value, depth) {
+      if (depth > 25 || (depth && ++count > 10000))
+        throw Error('Limit each dictionary to 10,000 entries and 25 levels.')
+      if (typeof value === 'string' && value.trim()) strings++
+      if (isBranch(value))
+        for (const [name, child] of Object.entries(value)) {
+          if (name.length > 512) throw Error('Translation keys must be 512 characters or shorter.')
+          visit(child, depth + 1)
+        }
+    }
+    visit(input, 0)
+    return strings
+  }
+  const total = validate(source)
+  validate(translation)
+  const items = []
+
+  // Keep syntax and multiplicity. Named variables can move between languages.
+  // Positional printf conversions must retain their unnumbered order.
+  const token =
+    /%%|\{\{\s*[\p{L}\p{N}_][\p{L}\p{N}\p{M}_.-]*\s*\}\}|[$%]?\{\s*[\p{L}\p{N}_][\p{L}\p{N}\p{M}_.-]*\s*\}|%(?:\([\w.-]+\)|\d+\$)?[-+0]?\d*(?:\.\d+)?[sdfiu]|(?<![\w:/]):[a-zA-Z_]\w*/gu
+  function signature(text) {
+    const named = [],
+      ordered = []
+    for (const [raw] of text.matchAll(token)) {
+      if (raw === '%%') continue
+      if (/^%[-+0]?\d*(?:\.\d+)?[sdfiu]$/.test(raw)) ordered.push(raw)
+      else named.push(raw.replace(/\s/g, ''))
+    }
+    return JSON.stringify([named.sort(), ordered])
+  }
+  const pluralPart = /(?:^|[._])(zero|one|two|few|many|other|=\d+)$/
+  // Plural categories vary by locale. Report shape differences for review only.
+  function pluralNames(peers) {
+    const groups = new Map(),
+      result = new Set()
+    for (const key of peers) {
+      const match = pluralPart.exec(key)
+      if (!match) continue
+      const prefix = key.slice(0, key.length - match[1].length)
+      if (groups.has(prefix)) {
+        result.add(groups.get(prefix))
+        result.add(key)
+      } else groups.set(prefix, key)
+    }
+    return result
+  }
+  function add(path, reason) {
+    items.push({ key: path.join(' › '), reason })
+  }
+  function compare(a, b, path = [], plural = false) {
+    const missing = b === undefined
+    if (isBranch(a) && (missing || kind(b) === kind(a))) {
+      const names = Object.keys(a)
+      const plurals = pluralNames(new Set([...names, ...Object.keys(b || {})]))
+      if (missing && !names.length) add(path, 'Missing key')
+      for (const key of names) {
+        const other = !missing && Object.hasOwn(b, key) ? b[key] : undefined
+        compare(a[key], other, [...path, key], plurals.has(key))
+      }
+      for (const key of Object.keys(b || {}))
+        if (!Object.hasOwn(a, key)) {
+          add([...path, key], plurals.has(key) ? 'Review extra plural form' : 'Extra key')
+        }
+      return
+    }
+    if (missing) add(path, plural ? 'Review missing plural form' : 'Missing key')
+    else if (typeof a === 'string' && a.trim() && (b === null || (typeof b === 'string' && !b.trim())))
+      add(path, 'Empty translation')
+    else if (kind(a) !== kind(b))
+      add(path, 'Type mismatch · expected ' + kind(a) + ', received ' + kind(b))
+    else if (typeof a === 'string') {
+      const text = b.trim()
+      const key = path.join('.')
+      const raw =
+        /^(?:common|app|actions?|auth|errors?|messages?|checkout|cart|booking|account|header|footer|nav|menu|form|buttons?|labels?|i18n|translation|home|profile|settings|validation|product)[.:][a-z][\w-]*(?:\.[a-z][\w-]*)*$/i
+      if (signature(a) !== signature(b)) add(path, 'Review placeholder differences')
+      if (
+        (text === key && text !== a.trim()) ||
+        (raw.test(text) && !/\.(?:org|net|edu|com|io|dev|app|js|json|html|pdf)$/i.test(text))
+      )
+        add(path, 'Review raw translation key')
+      else if (
+        text.length <= 180 &&
+        a.trim() === text &&
+        !/@|https?:\/\//i.test(text) &&
+        !/(?:^|\.)(?:brand|company|name|productName|email|url|file|code)$/i.test(key) &&
+        (/\p{L}+\s+\p{L}+/u.test(text) ||
+          /^(?:save|submit|cancel|continue|delete|checkout|search|next|previous|close|settings|password)$/i.test(
+            text,
+          ))
+      )
+        add(path, 'Review identical phrase')
+    }
+  }
+  compare(source, translation)
+  return { items, total }
+}
+
+// JSON.parse retains only the final value of a repeated key. Check the
+// validated source tokens before using the parsed result. Decode escaped
+// names and scope the seen keys to their enclosing object, even inside arrays.
+function parseDictionary(raw, side) {
+  let data
+  try {
+    data = JSON.parse(raw)
+  } catch {
+    throw Error('Unable to read the ' + side + ' file. Check JSON syntax.')
+  }
+  const scopes = []
+  for (const [token] of raw.matchAll(/"(?:[^"\\]|\\[\s\S])*"\s*:?|[{}[\]]/g)) {
+    if (token === '{' || token === '[') {
+      if (scopes.length > 25) throw Error('Limit each dictionary to 10,000 entries and 25 levels.')
+      scopes.push(token === '{' ? new Set() : null)
+    } else if (token === '}' || token === ']') scopes.pop()
+    else if (token.endsWith(':')) {
+      const key = JSON.parse(token.slice(0, -1))
+      const current = scopes.at(-1)
+      if (current.has(key))
+        throw Error(
+          'Duplicate key in the ' +
+            side +
+            ' file. Keep only one entry for each name in the same object.',
+        )
+      current.add(key)
+    }
+  }
+  return data
+}
+
+if (typeof document !== 'undefined') {
+  const item = (id) => document.getElementById(id)
+  const dialog = item('catalog')
+  const formats = document.createElement('details')
+  const summary = document.createElement('summary')
+  summary.textContent = 'Supported translation formats'
+  const description = document.createElement('p')
+  description.textContent =
+    'Use UTF-8 JSON objects with nested keys or arrays. Duplicate keys in the same object are rejected. Prism compares paths, types, common raw keys and placeholders such as {name}, {{name}}, ${name}, %{name}, :name, %(name)s and %s. Plural keys such as one, other and items_few are compared structurally. Review language-specific plurals and ICU messages manually. File limits are 10,000 entries, 25 levels and 512 characters per key.'
+  formats.append(summary, description)
+  dialog.querySelector('p').after(formats)
+  let sequence = 0
+  function clear() {
+    sequence++
+    item('jsonList').replaceChildren()
+    item('jsonStatus').textContent = ''
+  }
+  item('catalogBtn').onclick = () => dialog.showModal()
+  item('closeJson').onclick = () => dialog.close()
+  dialog.onclose = () => {
+    clear()
+    item('sourceJson').value = item('targetJson').value = ''
+  }
+  dialog.onchange = clear
+  item('compareJson').onclick = async () => {
+    clear()
+    const task = sequence
+    try {
+      const values = await Promise.all(
+        ['sourceJson', 'targetJson'].map(async (id) => {
+          const file = item(id).files[0]
+          if (!file || file.size > 1048576) throw Error('Choose two JSON files, up to 1 MiB each.')
+          const side = id === 'sourceJson' ? 'source' : 'translation'
+          let raw
+          try {
+            raw = new TextDecoder('utf-8', { fatal: true }).decode(await file.arrayBuffer())
+          } catch {
+            throw Error('Unable to read the ' + side + ' file. Save it as UTF-8 JSON and try again.')
+          }
+          return parseDictionary(raw, side)
+        }),
+      )
+      if (sequence !== task) return
+      const { items, total } = compareDictionaries(...values)
+      item('jsonStatus').textContent =
+        total +
+        ' non-empty source strings · ' +
+        items.length +
+        ' findings' +
+        (items.length > 250 ? ' · First 250 shown' : '')
+      for (const { key, reason } of items.slice(0, 250)) {
+        const li = document.createElement('li')
+        li.textContent = reason + ' — ' + key
+        item('jsonList').append(li)
+      }
+    } catch (error) {
+      if (sequence === task) item('jsonStatus').textContent = error.message
+    }
+  }
+}

@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Prism · Interface testing</title>
+    <link rel="stylesheet" href="/app.css" />
+    <link rel="stylesheet" href="/report.css" id="prism-report" />
+    <script defer src="/report.js"></script>
+    <script defer src="/catalog.js"></script>
+    <script defer src="/app.js"></script>
+  </head>
+  <body>
+    <header>
+      <nav>
+        <strong
+          ><svg aria-hidden="true" viewBox="0 0 36 32" width="36" height="32">
+            <path fill="#394bdd" d="M18 0 36 32H0Z" />
+            <path fill="#929fff" d="M18 0 23 32H0Z" />
+            <path fill="#2434b7" d="m18 0 5 32H10Z" /></svg
+          >Prism</strong
+        >
+        <span class="local">Local workspace · 0.5.0</span><span class="spacer"></span>
+        <button id="edit" hidden>New test</button><button id="again" hidden>Retest</button
+        ><button id="help">Quick guide</button>
+      </nav>
+    </header>
+    <main>
+      <form id="setup">
+        <h1>Test an interface</h1>
+        <p>Find clipped labels, translation gaps and accessibility issues across screen sizes.</p>
+        <div id="starter">
+          <span>First scan</span
+          ><span>Compare a checkout button at 100% and 200% in English and Tamil.</span
+          ><button type="button" id="preset">Use example settings</button>
+        </div>
+        <div class="grid">
+          <div class="blocks">
+            <section>
+              <h2>Test page</h2>
+              <div class="tabs" id="sources" role="radiogroup" aria-label="Testing source">
+                <label><input type="radio" name="source" value="demo" checked />Examples</label
+                ><label><input type="radio" name="source" value="web" />Website</label
+                ><label><input type="radio" name="source" value="snapshot" />HTML file</label>
+              </div>
+              <div id="example">
+                <select id="scenario" aria-label="Example page">
+                  <option value="booking">Travel booking</option>
+                  <option value="store">Shop &amp; cart</option>
+                  <option value="dashboard">Analytics dashboard</option>
+                  <option value="account">Account forms</option>
+                  <option value="portfolio">Design portfolio</option></select
+                ><select id="version" aria-label="Example version">
+                  <option value="demo">With issues</option>
+                  <option value="fixed">Corrected</option>
+                </select>
+              </div>
+              <p id="labHint" hidden>
+                Built-in dynamic example. Only bundled scripts run, with the browser offline.
+              </p>
+              <div id="snapshot" hidden>
+                <label
+                  >Rendered HTML file<input type="file" accept=".html,.htm,text/html" id="htmlFile"
+                /></label>
+                <p>
+                  Use a self-contained UTF-8 snapshot, up to 1 MiB. For a JavaScript app, export its
+                  rendered DOM after loading. Include inline styles and embedded images. Scripts and
+                  network access are blocked. Remove private information first. Try
+                  examples/react-orders-ta.html with Tamil selected, or see docs/SNAPSHOTS.md for
+                  capture instructions.
+                </p>
+                <label class="check"
+                  ><input type="checkbox" id="filePermission" />I have permission to test this
+                  file.</label
+                >
+              </div>
+              <div hidden id="website">
+                <label
+                  >Default public HTTPS URL<input
+                    id="url"
+                    autocomplete="off"
+                    spellcheck="false"
+                    inputmode="url"
+                    maxlength="2048"
+                    placeholder="https://example.org/{lang}/"
+                /></label>
+                <p>
+                  Use {lang} for a language code or set individual URLs under Languages. Prism blocks
+                  page scripts and third-party resources. For an app that needs JavaScript, use a
+                  rendered HTML file.
+                </p>
+                <label class="check"
+                  ><input type="checkbox" id="permission" />I have permission to test every selected
+                  page.</label
+                >
+              </div>
+            </section>
+            <section>
+              <h2>Languages</h2>
+              <div class="choices" id="languages"></div>
+              <label id="snapshotLang" hidden
+                >Expected language
+                <select id="expected"></select
+              ></label>
+              <p id="hint"></p>
+              <details id="overrides" hidden>
+                <summary>Use different URLs by language<span id="overrideCount"></span></summary>
+                <p>
+                  Enter a public HTTPS address for each translated page you want to override. Blank
+                  fields use the default URL. Never include passwords or access tokens.
+                </p>
+                <div id="urlMap"></div>
+              </details>
+              <button type="button" class="textLink" id="catalogBtn">Compare translation files</button>
+            </section>
+            <section>
+              <h2>Screen sizes</h2>
+              <div class="devices" id="devices"></div>
+              <details>
+                <summary>More sizes & custom viewport</summary>
+                <p>Screen sizes simulate browser windows. Check actual phones before release.</p>
+                <div class="devices" id="extra"></div>
+                <div class="line">
+                  <label class="check"><input type="checkbox" id="custom" />Custom</label>
+                  <label
+                    >Width <input type="number" min="320" max="1920" value="412" id="width"
+                  /></label>
+                  <label
+                    >Height <input type="number" min="480" max="1200" value="915" id="height"
+                  /></label>
+                </div>
+              </details>
+            </section>
+            <section>
+              <h2>Checks</h2>
+              <div class="line">
+                <label class="check"
+                  ><input type="checkbox" id="layout" checked />Layout and translation</label
+                >
+                <label class="check"
+                  ><input type="checkbox" id="accessibility" checked />Accessibility · axe-core</label
+                >
+              </div>
+              <label class="check" id="keys"
+                ><input type="checkbox" id="keyboard" />Trace keyboard focus</label
+              >
+              <label id="focusOptions" hidden
+                >Stops per direction
+                <select id="focusLimit">
+                  <option>8</option>
+                  <option selected>16</option>
+                  <option>32</option>
+                  <option>48</option>
+                </select></label
+              >
+              <p>Prism traces Tab and Shift+Tab. Check activation and focus visibility manually.</p>
+              <details id="fontOptions">
+                <summary>Font sampling</summary>
+                <label
+                  >Maximum elements per page
+                  <select id="fontLimit">
+                    <option value="8">8</option>
+                    <option value="16">16</option>
+                    <option value="32">32</option>
+                  </select></label
+                >
+                <p>
+                  More samples can reveal fallback fonts on longer pages. Check individual characters by
+                  eye.
+                </p>
+              </details>
+            </section>
+          </div>
+          <aside>
+            <div class="art" aria-hidden="true"><b lang="ta">அ</b><b>Aa</b><b lang="ar">ع</b></div>
+            <section>
+              <h2>Test conditions</h2>
+              <label
+                >Text size<select id="scale">
+                  <option value="100">100% · Original</option>
+                  <option value="150">150%</option>
+                  <option value="200">200%</option>
+                </select></label
+              >
+              <label
+                >Text expansion<select id="expand">
+                  <option value="0">Off</option>
+                  <option>10%</option>
+                  <option>20%</option>
+                  <option>30%</option>
+                  <option>50%</option>
+                  <option>100%</option>
+                  <option value="custom">Custom</option>
+                </select></label
+              >
+              <label id="customLabel" hidden
+                >Expansion (%) <input type="number" value="25" min="0" max="100" id="amount"
+              /></label>
+              <label class="check"><input type="checkbox" id="spacing" />Increase text spacing</label>
+              <label class="check"><input type="checkbox" id="rtl" />Force right-to-left layout</label>
+              <p>Expansion and forced direction simulate layout stress. They don’t translate text.</p>
+              <label class="check" id="compareLabel" hidden
+                ><input type="checkbox" id="baseline" />Include original for comparison</label
+              >
+              <hr />
+              <div class="line"><strong id="total"></strong><span id="summary"></span></div>
+              <p id="batch"></p>
+              <p id="warning" tabindex="-1" role="alert"></p>
+              <button class="primary" id="run" aria-describedby="warning">
+                Run test <span aria-hidden="true">→</span>
+              </button>
+            </section>
+          </aside>
+        </div>
+      </form>
+      <section hidden id="progress">
+        <h1 tabindex="-1">Running test</h1>
+        <p role="status" id="status"></p>
+        <progress aria-label="Completed scans" value="0"></progress>
+        <p id="count"></p>
+        <ul id="runLog"></ul>
+        <button id="cancel">Cancel test</button>
+      </section>
+      <div hidden id="result">
+        <p id="notice"></p>
+        <div id="report"></div>
+      </div>
+    </main>
+    <dialog id="catalog" aria-labelledby="catalogHeading">
+      <h2 id="catalogHeading">Compare translation files</h2>
+      <p>
+        Compare JSON dictionaries for missing, extra or empty entries, type changes, common placeholders
+        and identical phrases. This check runs in this tab, independently of the page scan.
+      </p>
+      <label>Source JSON<input type="file" accept=".json" id="sourceJson" /></label>
+      <label>Translation JSON<input type="file" accept=".json" id="targetJson" /></label>
+      <p>
+        Up to 1 MiB each. Nested keys are supported. Review intentional differences and ICU plurals
+        manually.
+      </p>
+      <div class="line">
+        <button id="compareJson">Compare files</button><button id="closeJson">Close</button>
+      </div>
+      <p id="jsonStatus" role="status"></p>
+      <ol id="jsonList"></ol>
+    </dialog>
+    <dialog id="guide" aria-labelledby="guideHeading">
+      <h2 id="guideHeading">Quick guide</h2>
+      <p>
+        Start with the sample page. Choose Use example settings, then Run test. In Changes, open the new
+        English clipping finding. Open a finding to see the affected element. Use Screens to compare
+        layouts.
+      </p>
+      <p>
+        Try 200% text and increased spacing, then repeat with the corrected sample. Include original
+        adds a baseline for every language and screen pair. Choose up to 12 runs.
+      </p>
+      <p>
+        For your own site, use public, static HTML. The requested language may differ from the page
+        language. Verify content visually. For an app that requires scripts, try an HTML file captured
+        after rendering. Cross-origin assets, private networks and live interaction are unsupported.
+        Screen sizes simulate viewports on this computer.
+      </p>
+      <p>
+        New test clears the report but retains your choices. Clear session removes the report and resets
+        this tab. Exported files contain URLs, screenshots and page content. Keep them private.
+        Automated checks can miss issues, including contrast on complex scripts.
+      </p>
+      <button id="close">Close guide</button> <button id="clearAll">Clear session</button>
+    </dialog>
+  </body>
+</html>
