@@ -12,6 +12,7 @@ Every run on main includes a **reasons** array. Values come from a fixed list. T
 
 | Reason | Check |
 | --- | --- |
+| web-identity | A requested or redirected URL had a query, or the web report predates this check. Verify both pages manually. |
 | control-count | Check for added or missing actions, fields and links. |
 | focus-path | Trace Tab and Shift+Tab in both versions, including the way out of dialogs. |
 | missing-focus, focus-coverage | Repeat with tracing enabled, increase the step limit or test manually. |
@@ -21,6 +22,10 @@ Every run on main includes a **reasons** array. Values come from a fixed list. T
 ### Try a pair in CI without installing packages
 
 From a checkout of Prism with Node 22 or newer, run **node scripts/compare.mjs examples/before.json examples/after.json**. Swap the paths to exercise a regression. To use your own captures, keep matching reports outside the repository. Preserve exit 2 as manual review in CI. Never upload raw exports to public job logs.
+
+### When two addresses look identical
+
+A shop may show different steps at `/shop?step=cart` and `/shop?step=payment`. Both exports show `/shop`. Main records only whether a query was removed from either address in a completed website run. Compare returns exit 2 for those pairs and older website reports, including two scans with the same query. Compare the heading, language, controls and step privately. For query-free sites, rescan both versions with main to supply the missing evidence. Matching addresses alone cannot establish identical content.
 
 ## Offline page
 
