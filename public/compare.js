@@ -198,6 +198,9 @@ const PrismCompare = (() => {
     if ([x, y].some((r) => r.status !== 'Completed' || r.warnings.length))
       reasons.push('scan-warning')
     if (x.source === 'snapshot') reasons.push('snapshot')
+    // Legacy exports removed queries without saying whether one was present.
+    if (x.source === 'web' && (x.queryOmitted !== false || y.queryOmitted !== false))
+      reasons.push('web-identity')
     if (x.language !== y.language) reasons.push('language')
     if (!x.structure || !y.structure) reasons.push('missing-structure')
     else if (x.structure.controls !== y.structure.controls) reasons.push('control-count')
