@@ -180,3 +180,33 @@ test('incomplete focus coverage and missing evidence are explicit', () => {
     assert.throws(() => diff(edit(change)))
   }
 })
+
+test('web comparisons cannot certify a match after query redaction or with legacy reports', () => {
+  const page = 'https://example.org/shop'
+  const web = (extra) => edit((r) =>
+    Object.assign(r, { source: 'web', url: page, finalUrl: page, ...extra }),
+  )
+  const clean = web({ queryOmitted: false })
+  assert.equal(engine.compare(clean, clean).summary.exit, 0)
+  for (const other of [web({}), web({ queryOmitted: true }), web({ queryOmitted: 'false' })]) {
+    for (const pair of [[clean, other], [other, clean], [other, other]]) {
+      const result = engine.compare(...pair).summary
+      assert.equal(result.exit, 2)
+      assert.deepEqual(result.runs[0].reasons, ['web-identity'])
+      assert.doesNotMatch(JSON.stringify(result), /example.org/)
+    }
+  }
+})
+
+test('requested and redirected query values stay out of the reported page identity', async () => {
+  const { publicJob } = await import('../runner.mjs')
+  const page = 'https://example.org/shop'
+  for (const url of [page, page + '?step=cart']) {
+    for (const finalUrl of [page, page + '?step=payment']) {
+      const info = publicJob({ source: 'web', url }, finalUrl)
+      assert.deepEqual(info, {
+        source: 'web', url: page, finalUrl: page, queryOmitted: url !== page || finalUrl !== page,
+      })
+    }
+  }
+})
