@@ -139,8 +139,13 @@ function policy(source) {
       .replace('font-src', "font-src 'self'")
   return commonPolicy
 }
-function publicJob(job) {
-  return { ...job, url: job.url.split('?')[0] }
+export function publicJob(job, finalUrl) {
+  const info = { ...job, url: job.url.split('?')[0] }
+  if (finalUrl !== undefined) info.finalUrl = finalUrl.split('?')[0]
+  // A query can select a different view. Never keep its value or a fingerprint.
+  if (job.source === 'web')
+    info.queryOmitted = job.url !== info.url || finalUrl !== info.finalUrl
+  return info
 }
 function failure(job, error, status = 'Failed') {
   return { ...publicJob(job), status, warnings: [], issues: [], passed: 0, failed: 0, review: 0, error }
@@ -645,7 +650,7 @@ async function inspect(browser, job, signal, stage, pair) {
         )
     }
     return {
-      ...publicJob(job),
+      ...publicJob(job, doc.url),
       structure: info.structure,
       encoding: info.encoding,
       resourceFailures,
@@ -654,7 +659,6 @@ async function inspect(browser, job, signal, stage, pair) {
       warnings: [...warnings],
       language,
       ignored,
-      finalUrl: doc.url.split('?')[0],
       redirects: doc.redirects || 0,
       screenshot: 'data:image/jpeg;base64,' + shot.toString('base64'),
     }

@@ -241,3 +241,19 @@ test('internationalized HTTPS domains normalize correctly and still reject priva
   ])
     assert.throws(() => plan({ ...base, url }))
 })
+
+test('website runs flag query-dependent views without retaining query values', async (t) => {
+  const page = ['text/html', '<html lang="en"><main><h1>Order review</h1><button>Continue</button></main></html>']
+  site(t, {
+    '/shop': page,
+    '/shop?step=cart': page,
+    '/start': ['text/html', '', 302, { location: '/shop?step=payment' }],
+    '/shop?step=payment': page,
+  })
+  for (const path of ['/shop', '/shop?step=cart', '/start']) {
+    const [result] = await run({ url: 'https://example.org' + path })
+    assert.equal(result.finalUrl, 'https://example.org/shop')
+    assert.equal(result.queryOmitted, path !== '/shop')
+    assert.doesNotMatch(JSON.stringify(result), /step=cart|step=payment/)
+  }
+})

@@ -2,6 +2,9 @@
 
 ## Unreleased · main
 
+- Require review when a website comparison might hide a different view behind a removed query. Keep query values out of exported page addresses.
+- Show the stage of a failed browser check and retry one timeout after cleanup.
+
 - Flag a change in the control count or sampled keyboard path even if all previous issues have disappeared. Add fixed reason codes to the counts summary. The beta.2 download predates this check.
 - Compare a simulated missing checkout button with a corrected checkout. Show the direction of comparison and distinguish adjusted runs at 100% scale.
 - Try the multilingual checkout playground with no install. Change language, text size and available width, then share the URL containing only the selected presets.

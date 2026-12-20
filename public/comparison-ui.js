@@ -9,6 +9,8 @@
     absent: 'No longer seen',
   }
   const guidance = {
+    'web-identity':
+      'A URL query was omitted or the report predates this check. Verify the same view, language and step in both captures.',
     'control-count':
       'The number of controls changed. Check that the intended actions are still present.',
     'focus-path': 'The keyboard path changed. Compare Tab and Shift+Tab on both pages.',
