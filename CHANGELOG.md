@@ -2,6 +2,7 @@
 
 ## Unreleased · main
 
+- Flag possible vertical clipping of letter marks even when text fits horizontally. Add a local Tamil screenshot diagnostic inspired by [Rugved3012’s checkout test](https://github.com/orgs/community/discussions/216021#discussioncomment-20561529).
 - Require review when a website comparison might hide a different view behind a removed query. Keep query values out of exported page addresses.
 - Show the stage of a failed browser check and retry one timeout after cleanup.
 

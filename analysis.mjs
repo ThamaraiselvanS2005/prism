@@ -128,6 +128,98 @@ async function inspect({ layout, accessibility, hints, rtl }) {
       })
     }
     const canvas = document.createElement('canvas').getContext('2d')
+    // Range boxes locate actual wrapped lines. Canvas estimates ink relative
+    // to the baseline. Neither measurement alone proves that pixels were lost.
+    const ink = document.createElement('canvas').getContext('2d')
+    const segments = new Intl.Segmenter(undefined, { granularity: 'grapheme' })
+    let remaining = 8192
+    function checkInk(el, css) {
+      const node = el.firstChild
+      if (
+        !ink ||
+        !remaining ||
+        document.fonts.status !== 'loaded' ||
+        el.childNodes.length !== 1 ||
+        node.nodeType !== 3 ||
+        node.length > 512 ||
+        !/[\p{M}\u0600-\u06ff\u0900-\u0d7f]/u.test(node.data) ||
+        css.writingMode !== 'horizontal-tb' ||
+        css.textTransform !== 'none' ||
+        el.isContentEditable ||
+        el.matches('option,textarea,select')
+      )
+        return false
+
+      let top = -Infinity,
+        bottom = Infinity,
+        depth = 0
+      for (let parent = el; parent && parent !== document.body; parent = parent.parentElement) {
+        if (++depth > 32) return false
+        const s = getComputedStyle(parent)
+        if (
+          s.transform !== 'none' ||
+          s.rotate !== 'none' ||
+          s.scale !== 'none' ||
+          Number(s.zoom) !== 1 ||
+          s.columnCount !== 'auto'
+        )
+          return false
+        if (s.display === 'inline' || s.display === 'contents') continue
+        if (s.overflowY === 'auto' || s.overflowY === 'scroll') break
+        if (s.overflowY !== 'hidden' && s.overflowY !== 'clip') continue
+        const rect = parent.getBoundingClientRect()
+        const margin = s.overflowY === 'clip' ? parseFloat(s.overflowClipMargin) : 0
+        if (!Number.isFinite(margin)) return false
+        top = Math.max(top, rect.top + parseFloat(s.borderTopWidth) - margin)
+        bottom = Math.min(bottom, rect.bottom - parseFloat(s.borderBottomWidth) + margin)
+      }
+      if (!Number.isFinite(top) || bottom <= top || remaining < node.length) return false
+      remaining -= node.length
+      const range = document.createRange()
+      let first, last
+      for (const { index, segment } of segments.segment(node.data)) {
+        if (!segment.trim()) continue
+        range.setStart(node, index)
+        range.setEnd(node, index + segment.length)
+        const rect = range.getBoundingClientRect()
+        if (!rect.width || !rect.height) continue
+        if (!last || Math.abs(last.top - rect.top) > 0.5) {
+          if (last && rect.top < last.top) return false
+          last = { top: rect.top, height: rect.height, start: index }
+          first ??= last
+        }
+        last.end = index + segment.length
+      }
+      if (!first) return false
+      ink.font = [css.fontStyle, css.fontWeight, css.fontSize, css.fontFamily].join(' ')
+      ink.direction = css.direction
+      function bounds(line) {
+        const m = ink.measureText(node.data.slice(line.start, line.end))
+        // Reject incompatible fallback metrics instead of guessing a baseline.
+        if (Math.abs(m.fontBoundingBoxAscent + m.fontBoundingBoxDescent - line.height) > 2)
+          return null
+        const baseline = line.top + m.fontBoundingBoxAscent
+        return [baseline - m.actualBoundingBoxAscent, baseline + m.actualBoundingBoxDescent]
+      }
+      const start = bounds(first),
+        end = first === last ? start : bounds(last)
+      if (!start || !end) return false
+      const above = Math.max(0, top - start[0]),
+        below = Math.max(0, end[1] - bottom)
+      if (!(above > 1 || below > 1)) return false
+      advisory(
+        el,
+        'glyph-clip',
+        'Check for clipped letter marks',
+        'Estimated ink beyond the clipping edge: top ' +
+          above.toFixed(1) +
+          ' px, bottom ' +
+          below.toFixed(1) +
+          ' px. Check the first and last lines in the screenshot.',
+        'Check vowel marks and dots in the rendered font. Try line-height: 1.5, add vertical padding or relax clipping on the label or its parent.',
+      )
+      return true
+    }
     function checkPlaceholder(el, css) {
       if (!canvas || !el.placeholder || el.value || !el.matches(':placeholder-shown')) return
       const style = getComputedStyle(el, '::placeholder')
@@ -208,9 +300,11 @@ async function inspect({ layout, accessibility, hints, rtl }) {
         continue
       }
       if (el instanceof HTMLTextAreaElement) continue
+      const inkWarning = direct && !el.childElementCount && checkInk(el, css)
       if (
         direct &&
         !el.childElementCount &&
+        !inkWarning &&
         parseFloat(css.lineHeight) < parseFloat(css.fontSize) * 0.95 &&
         /[\u0600-\u06FF\u0900-\u0D7F]/u.test(el.textContent) &&
         parseFloat(css.fontSize) > 0

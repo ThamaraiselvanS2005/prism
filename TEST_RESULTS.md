@@ -1,5 +1,11 @@
 # Prism 0.5.0 · Test evidence
 
+## Main branch · Tamil checkout marks
+
+Run `node --test tests/ink.test.mjs` after browser setup. The screenshot test compares hidden and visible overflow on the same machine, avoiding a fixed image across operating systems.
+
+In a Linux Chromium 158 run with Noto Sans Tamil Regular, the 232 px checkout at 200% had zero horizontal overflow in both cases. Normal spacing (49.6 px line height) produced no ink warning. With zero padding, hidden overflow and 22.4 px line height, Prism estimated 4.0 px above and 11.6 px below the clipping edges. Changing overflow affected the tight screenshot only. These measurements depend on font and browser. The test checks behavior without requiring these exact values.
+
 ## Main branch · missing action reproduction
 
 A synthetic checkout lost a control and two keyboard stops while its issue totals matched the corrected checkout. The beta.2 comparator returned exit 0. On main this requires exit 2 with control-count and focus-path reasons. The regression suite covers both edited fixtures and a new pair of browser captures. It also checks that moving a control without changing its identity or path does not by itself trigger review.

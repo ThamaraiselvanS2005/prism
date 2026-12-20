@@ -79,6 +79,12 @@ For a site you control, replace the example domain in https://example.org/{lang}
 - Text expansion repeats grapheme clusters. It cannot translate meaning. Text scaling differs from page zoom. A browser viewport does not reproduce a physical device. Verify RTL, fonts, reading order, input, keyboard interaction and assistive technology manually.
 - HTML and JSON exports can omit screenshots. CSV lists findings and scan information without images. Check URLs, selectors, text and screenshots before sharing. Keep sensitive or authenticated pages out of Prism. See [security](SECURITY.md).
 
+### Check for clipped letter marks (main branch)
+
+A wrapped label can fit horizontally and still lose a vowel mark above or below the text. Prism compares the estimated ink on the first and last lines of simple labels with the clipping edges of the label and its ancestors. Treat `glyph-clip` as a prompt to inspect the screenshot. Try `line-height: 1.5`, more vertical padding or relaxing the overflow rule, then check the same text and font again. Complex formatting and incompatible font metrics can prevent an estimate.
+
+After setup, run `node scripts/ink-check.mjs` to compare normal and tight spacing on the bundled Tamil checkout offline. Each rendered font set has a local `reports/ink-*/` directory. Compare the current PNGs with the first-run `*-baseline.png` files. The diagnostic records actual font names in `metrics.json` for local review only. Keep those details private when sharing results.
+
 ## Share or clear results
 
 Choose **Private summary for all exports** to remove screenshots, selectors, page paths and detailed evidence. This limits follow-up investigation. Review every file before sharing. Quick guide → Clear session resets inputs and removes the current report. Delete downloads separately.
