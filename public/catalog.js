@@ -206,3 +206,7 @@ if (typeof document !== 'undefined') {
     }
   }
 }
+
+// Node callers use the same parser and rules as both browser interfaces.
+if (typeof module !== 'undefined' && module.exports)
+  module.exports = { parseDictionary, compareDictionaries }

@@ -45,6 +45,12 @@ On the main branch, open **dist/Prism-Compare.html** from an extracted copy and 
 
 **Public beta.** Website mode does not run page scripts. Check the screenshot before interpreting results. If it only shows a loading message, the dashboard has not been tested. See [rendered snapshots](docs/SNAPSHOTS.md).
 
+## Check translations in CI without installing a browser
+
+With Node.js 22+, run `node scripts/check-translations.mjs examples/en.json examples/de.json` from the main branch. Expect exit 1 for one empty translation and two additional warnings. [Try the fix and use the GitHub Actions example](docs/TRANSLATION-CI.md).
+
+Prism is MIT-licensed. Local checks have no monthly scan quota and require no credit card or account. Desktop website scans require Node.js 22+ and a compatible Chromium browser.
+
 ## Try a translation check without a website
 
 In **Compare translation files**, choose the English and German examples above. The files stay in the tab. For a smaller test, save these two lines as separate JSON files, source first.
