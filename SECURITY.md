@@ -14,12 +14,22 @@ Prism is intended for one user on a trusted computer. Test only authorized, publ
 
 DNS timeouts, malicious resources, CPU or memory exhaustion, unexpected browser behavior and rendered data leakage require wider evaluation. Time, element, request and screenshot budgets reduce exposure. They do not make this an untrusted multi-user service. Keep browser and Node dependencies updated. No independent security review has been completed.
 
-For a suspected vulnerability, keep a minimal sanitized example private. During a pilot, use a private channel agreed with its organizer. Before publishing, enable private vulnerability reporting and provide a monitored contact. Never post private evidence publicly.
-
 ## Capture and comparison in 0.5.0
 
 Use only synthetic data in the optional replay comparison. It holds both screenshots temporarily and compares them in a separate offline browser page. Selected choices can reveal a preference. Keep syntheticChoices disabled except in controlled examples. The default snapshot helper removes choice state. Raw HTML files supplied directly can already contain checked or selected controls. Browser tracing, local extensions, recordings or synced downloads might retain data outside Prism. The server never receives a reference image from this helper. Structural comparisons use a transient content digest and export a difference flag. The digest is excluded from reports.
 
 The server restricts local responses to same-origin resource use and requests no referrer. UI scans use a temporary worker. Reports remain in the current tab until cleared or replaced. CLI reports and developer captures are written under reports by default. Delete them manually when finished, including backups. Selected images may contain sensitive content. Enable syntheticImages only for invented data. It copies a bounded number of loaded same-origin images and omits inaccessible assets. The reference comparison does not store its live screenshot. The separate developer capture example deliberately writes a rendered HTML file.
 
-The release candidate has no public reporting inbox yet. Do not post private details in a public issue. Before distribution, enable a monitored private reporting channel. Use that channel for the minimum necessary evidence, affected version, impact and a sanitized reproduction. Maintainers should acknowledge the report, triage privately, test a correction and coordinate disclosure.
+## Reporting a possible security problem
+
+Keep the details private. Open [Prism’s Security tab](https://github.com/ThamaraiselvanS2005/prism/security). If **Report a vulnerability** is available, use that private form. Confirm the repository name and the private reporting context before including any details.
+
+If the form is unavailable, use an agreed private channel with the pilot organizer. Otherwise, [ask for a private contact](https://github.com/ThamaraiselvanS2005/prism/issues/new/choose) with only this sentence in the public issue.
+
+> Where can I privately contact the Prism maintainer?
+
+Wait for the maintainer to confirm the route. Leave out the affected feature, impact, steps, screenshots, reports and contact details. A normal issue, discussion or pull request is public.
+
+In the private channel, include the version or commit, platform, observed impact and the smallest reproduction using invented data. Remove tokens, real URLs, local paths and personal information. Avoid sending a full report.
+
+Maintainers should acknowledge the report privately, confirm the impact, test a correction and coordinate disclosure. Before distributing a build, check that the reporting route works for a non-maintainer and that someone monitors it.
