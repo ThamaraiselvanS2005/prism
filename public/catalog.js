@@ -54,8 +54,15 @@ function compareDictionaries(source, translation) {
     }
     return result
   }
+  // Quote only ambiguous segments. Never change the keys used for lookup.
+  function displayKey(key) {
+    if (key && !/["\\›]|\s{2}|^\s|\s$|[\p{Cc}\p{Bidi_Control}\u2028\u2029]/u.test(key)) return key
+    return JSON.stringify(key).replace(/[\p{Cc}\p{Bidi_Control}\u2028\u2029]/gu, (char) =>
+      '\\u' + char.charCodeAt(0).toString(16).padStart(4, '0'),
+    )
+  }
   function add(path, reason) {
-    items.push({ key: path.join(' › '), reason })
+    items.push({ key: path.map(displayKey).join(' › '), reason })
   }
   function compare(a, b, path = [], plural = false) {
     const missing = b === undefined
@@ -145,7 +152,7 @@ if (typeof document !== 'undefined') {
   summary.textContent = 'Supported translation formats'
   const description = document.createElement('p')
   description.textContent =
-    'Use UTF-8 JSON objects with nested keys or arrays. Duplicate keys in the same object are rejected. Prism compares paths, types, common raw keys and placeholders such as {name}, {{name}}, ${name}, %{name}, :name, %(name)s and %s. Plural keys such as one, other and items_few are compared structurally. Review language-specific plurals and ICU messages manually. File limits are 10,000 entries, 25 levels and 512 characters per key.'
+    'Use UTF-8 JSON objects with nested keys or arrays. Duplicate keys in the same object are rejected. Quotes mark a single key, even if it contains ›. Prism compares paths, types, common raw keys and placeholders such as {name}, {{name}}, ${name}, %{name}, :name, %(name)s and %s. Plural keys such as one, other and items_few are compared structurally. Review language-specific plurals and ICU messages manually. File limits are 10,000 entries, 25 levels and 512 characters per key.'
   formats.append(summary, description)
   dialog.querySelector('p').after(formats)
   let sequence = 0
@@ -189,7 +196,9 @@ if (typeof document !== 'undefined') {
         (items.length > 250 ? ' · First 250 shown' : '')
       for (const { key, reason } of items.slice(0, 250)) {
         const li = document.createElement('li')
-        li.textContent = reason + ' — ' + key
+        const label = document.createElement('bdi')
+        label.textContent = key
+        li.append(reason + ' — ', label)
         item('jsonList').append(li)
       }
     } catch (error) {

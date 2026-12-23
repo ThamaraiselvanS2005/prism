@@ -115,3 +115,34 @@ test('local comparison rejects malformed JSON and clears stale file output', asy
   )
   assert(!(await p.innerText('#jsonStatus')).includes('private'))
 })
+
+test('narrow dialog separates a literal key from a nested key with the keyboard', async (t) => {
+  const { chromium } = await import('playwright')
+  const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH })
+  t.after(() => browser.close())
+  const page = await browser.newPage({ viewport: { width: 320, height: 780 } })
+  const html = readFileSync(new URL('../public/index.html', import.meta.url), 'utf8')
+  const dialog = html.match(/<dialog id="catalog"[\s\S]*?<\/dialog>/)[0]
+  await page.setContent('<button id="catalogBtn">Compare</button>' + dialog)
+  const source = (name) => readFileSync(new URL('../public/' + name, import.meta.url), 'utf8')
+  await page.addStyleTag({ content: source('app.css') })
+  await page.addScriptTag({ content: source('catalog.js') })
+  await page.locator('#catalogBtn').press('Enter')
+  for (const [side, data] of Object.entries({
+    source: { 'a › b': 'One', a: { b: 'Two' }, ['x'.repeat(512)]: 'Long' },
+    target: {},
+  })) {
+    await page.locator('#' + side + 'Json').setInputFiles({
+      name: side + '.json',
+      mimeType: 'application/json',
+      buffer: Buffer.from(JSON.stringify(data)),
+    })
+  }
+  await page.locator('#compareJson').press('Enter')
+  await page.waitForSelector('#jsonList li', { timeout: 5000 })
+  const keys = await page.locator('#jsonList bdi').allTextContents()
+  assert.deepEqual(keys.slice(0, 2), ['"a › b"', 'a › b'])
+  assert(await page.locator('#jsonList').evaluate((node) => node.scrollWidth <= node.clientWidth))
+  await page.keyboard.press('Escape')
+  assert.equal(await page.locator('#catalog').isVisible(), false)
+})
