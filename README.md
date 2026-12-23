@@ -8,6 +8,15 @@ Find the checkout label that gets cut off at 200% text size. Compare keyboard pa
 
 **[Try the checkout in five languages](https://thamaraiselvans2005.github.io/prism/)** · [Download the public beta](https://github.com/ThamaraiselvanS2005/prism/releases/tag/v0.5.0-beta.2) · [First scan](START-HERE.md) · [Help test Prism](CONTRIBUTING.md)
 
+**Check translations without installing a browser.** [Try three sample findings](https://thamaraiselvans2005.github.io/prism/#catalog-demo) or run the same checks locally with Node 22+ from a checkout of main. No npm install, account or API key needed.
+
+```sh
+node scripts/catalog.mjs --keys examples/catalog/en.json examples/catalog/incomplete.json
+node scripts/catalog.mjs --strict examples/catalog/en.json examples/catalog/ta.json
+```
+
+The first command deliberately exits 1 for a missing key and a blank message. The second exits 0. [Use it in another repository or CI](docs/catalog.md) · [Report an incorrect finding](https://github.com/ThamaraiselvanS2005/prism/issues/new?template=catalog.md)
+
 ### Install Prism on a phone or computer
 
 Open [Prism](https://thamaraiselvans2005.github.io/prism/) online and wait for **Ready offline**. Choose **Install Prism** if offered, or use **Add to Home screen** in Android Chrome or the Share menu in iPhone Safari. Open the Prism icon for a standalone window. **Full screen** is available in supporting browsers.

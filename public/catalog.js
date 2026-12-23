@@ -168,6 +168,41 @@ if (typeof document !== 'undefined') {
     item('sourceJson').value = item('targetJson').value = ''
   }
   dialog.onchange = clear
+  function render(values, prefix = '') {
+    const { items, total } = compareDictionaries(...values)
+    item('jsonStatus').textContent = prefix +
+      total +
+      ' non-empty source strings · ' +
+      items.length +
+      ' findings' +
+      (items.length > 250 ? ' · First 250 shown' : '')
+    for (const { key, reason } of items.slice(0, 250)) {
+      const li = document.createElement('li')
+      const label = document.createElement('bdi')
+      label.textContent = key
+      li.append(reason + ' — ', label)
+      item('jsonList').append(li)
+    }
+  }
+  const sample = item('sampleJson')
+  if (sample) {
+    sample.onclick = () => {
+      clear()
+      render([
+        { cart: { pay: 'Pay {amount}', cancel: 'Cancel' }, welcome: 'Hello {name}' },
+        { cart: { pay: 'செலுத்தவும்' }, welcome: '' }
+      ], 'Sample only · No files read · ')
+      const status = item('jsonStatus')
+      status.tabIndex = -1
+      status.focus()
+      status.scrollIntoView({ block: 'center' })
+    }
+    if (location.hash === '#catalog-demo') {
+      item('catalogBtn').focus()
+      dialog.showModal()
+      sample.click()
+    }
+  }
   item('compareJson').onclick = async () => {
     clear()
     const task = sequence
@@ -187,22 +222,14 @@ if (typeof document !== 'undefined') {
         }),
       )
       if (sequence !== task) return
-      const { items, total } = compareDictionaries(...values)
-      item('jsonStatus').textContent =
-        total +
-        ' non-empty source strings · ' +
-        items.length +
-        ' findings' +
-        (items.length > 250 ? ' · First 250 shown' : '')
-      for (const { key, reason } of items.slice(0, 250)) {
-        const li = document.createElement('li')
-        const label = document.createElement('bdi')
-        label.textContent = key
-        li.append(reason + ' — ', label)
-        item('jsonList').append(li)
-      }
+      render(values)
     } catch (error) {
       if (sequence === task) item('jsonStatus').textContent = error.message
     }
   }
+}
+
+// The Node CLI and both browser interfaces use one comparison engine.
+if (typeof module !== 'undefined' && module.exports) {
+  module.exports = { compareDictionaries, parseDictionary }
 }

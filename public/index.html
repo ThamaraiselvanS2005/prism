@@ -233,6 +233,11 @@
         Compare JSON dictionaries for missing, extra or empty entries, type changes, common placeholders
         and identical phrases. This check runs in this tab, independently of the page scan.
       </p>
+      <details open>
+        <summary>Try a sample without files</summary>
+        <p>“Pay {amount}” became “செலுத்தவும்” without the amount. Cancel is missing and the welcome message is blank.</p>
+        <button type="button" id="sampleJson">Check sample</button>
+      </details>
       <label>Source JSON<input type="file" accept=".json" id="sourceJson" /></label>
       <label>Translation JSON<input type="file" accept=".json" id="targetJson" /></label>
       <p>

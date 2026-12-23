@@ -398,6 +398,11 @@
         Compare JSON dictionaries for missing, extra or empty entries, type changes, common placeholders
         and identical phrases. This check runs in this tab, without uploading or saving either file.
       </p>
+      <details open>
+        <summary>Try a sample without files</summary>
+        <p>“Pay {amount}” became “செலுத்தவும்” without the amount. Cancel is missing and the welcome message is blank.</p>
+        <button type="button" id="sampleJson">Check sample</button>
+      </details>
       <label>Source JSON<input type="file" accept=".json" id="sourceJson" /></label>
       <label>Translation JSON<input type="file" accept=".json" id="targetJson" /></label>
       <p>
@@ -409,6 +414,8 @@
       </div>
       <p id="jsonStatus" role="status"></p>
       <ol id="jsonList"></ol>
+      <p><a href="https://github.com/ThamaraiselvanS2005/prism/blob/main/docs/catalog.md" rel="noreferrer">Run this check in CI</a>
+      · <a href="https://github.com/ThamaraiselvanS2005/prism/issues/new?template=catalog.md" rel="noreferrer">Report a mismatch on GitHub</a> using invented examples only.</p>
     </dialog>
     </main>
     <script>
@@ -585,6 +592,41 @@
             item('sourceJson').value = item('targetJson').value = ''
           }
           dialog.onchange = clear
+          function render(values, prefix = '') {
+            const { items, total } = compareDictionaries(...values)
+            item('jsonStatus').textContent = prefix +
+              total +
+              ' non-empty source strings · ' +
+              items.length +
+              ' findings' +
+              (items.length > 250 ? ' · First 250 shown' : '')
+            for (const { key, reason } of items.slice(0, 250)) {
+              const li = document.createElement('li')
+              const label = document.createElement('bdi')
+              label.textContent = key
+              li.append(reason + ' — ', label)
+              item('jsonList').append(li)
+            }
+          }
+          const sample = item('sampleJson')
+          if (sample) {
+            sample.onclick = () => {
+              clear()
+              render([
+                { cart: { pay: 'Pay {amount}', cancel: 'Cancel' }, welcome: 'Hello {name}' },
+                { cart: { pay: 'செலுத்தவும்' }, welcome: '' }
+              ], 'Sample only · No files read · ')
+              const status = item('jsonStatus')
+              status.tabIndex = -1
+              status.focus()
+              status.scrollIntoView({ block: 'center' })
+            }
+            if (location.hash === '#catalog-demo') {
+              item('catalogBtn').focus()
+              dialog.showModal()
+              sample.click()
+            }
+          }
           item('compareJson').onclick = async () => {
             clear()
             const task = sequence
@@ -604,24 +646,16 @@
                 }),
               )
               if (sequence !== task) return
-              const { items, total } = compareDictionaries(...values)
-              item('jsonStatus').textContent =
-                total +
-                ' non-empty source strings · ' +
-                items.length +
-                ' findings' +
-                (items.length > 250 ? ' · First 250 shown' : '')
-              for (const { key, reason } of items.slice(0, 250)) {
-                const li = document.createElement('li')
-                const label = document.createElement('bdi')
-                label.textContent = key
-                li.append(reason + ' — ', label)
-                item('jsonList').append(li)
-              }
+              render(values)
             } catch (error) {
               if (sequence === task) item('jsonStatus').textContent = error.message
             }
           }
+        }
+
+        // The Node CLI and both browser interfaces use one comparison engine.
+        if (typeof module !== 'undefined' && module.exports) {
+          module.exports = { compareDictionaries, parseDictionary }
         }
         // END generated catalog
       })()
