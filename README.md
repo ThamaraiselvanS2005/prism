@@ -1,5 +1,7 @@
 # Prism · local accessibility and translation testing
 
+[![Windows and Linux checks](https://github.com/ThamaraiselvanS2005/prism/actions/workflows/test.yml/badge.svg?branch=main)](https://github.com/ThamaraiselvanS2005/prism/actions/workflows/test.yml) · [Test evidence](TEST_RESULTS.md) · [Known limitations](KNOWN_ISSUES.md)
+
 Find the checkout label that gets cut off at 200% text size. Compare keyboard paths and accessibility findings before and after a change. Prism runs on your computer using Playwright and axe-core.
 
 **[Try the checkout in five languages](https://thamaraiselvans2005.github.io/prism/)** · [Download the public beta](https://github.com/ThamaraiselvanS2005/prism/releases/tag/v0.5.0-beta.2) · [First scan](START-HERE.md) · [Help test Prism](CONTRIBUTING.md)
@@ -35,6 +37,20 @@ On the main branch, open **dist/Prism-Compare.html** from an extracted copy and 
 
 **Public beta.** Website mode does not run page scripts. Check the screenshot before interpreting results. If it only shows a loading message, the dashboard has not been tested. See [rendered snapshots](docs/SNAPSHOTS.md).
 
+## Try a translation check without a website
+
+In **Compare translation files**, choose the English and German examples above. The files stay in the tab. For a smaller test, save these two lines as separate JSON files, source first.
+
+```json
+{"cart":{"pay":"Pay {amount}"},"cart › pay":"Pay now"}
+```
+
+```json
+{"cart":{"pay":"Bezahlen"}}
+```
+
+Look for two findings. The nested path `cart › pay` lost its placeholder. The quoted key `"cart › pay"` is a single missing key. Fixing one leaves the other unresolved. Quoted paths are available on the development branch after the public beta.
+
 ## Start on Windows
 
 Install Node.js 22 or newer with npm. Extract the whole ZIP. Double-click **Setup-Prism.bat** once, run **Verify-Prism.bat** and wait for seven checks to pass, then use **Start-Prism.bat** each time. The server opens your default browser. If needed, paste the printed URL into Brave. **Check-System.bat** tests dependencies and offline Chromium. See [setup and troubleshooting](SETUP.md). If Windows blocks a launcher, keep Windows protection enabled and use the manual instructions below. One Windows installation passed the seven sample checks via Brave after the Chromium checks failed.
@@ -68,7 +84,7 @@ Open [the local workspace](http://127.0.0.1:4177). Stop with Ctrl+C. Open the do
 | Examples | Travel booking in 12 languages and four dynamic pages in five languages, each with broken and corrected variants | These are controlled fixtures. Their results do not predict other sites. |
 | Website | Authorized public HTTPS, validated IPv4 destinations, same-origin resources and up to three same-origin redirects | Page scripts and external assets are blocked. Review screenshots, missing resources and language. |
 | HTML file | A single rendered, self-contained UTF-8 snapshot up to 1 MiB. Network and scripts blocked | Export final content after loading. Verify fonts, images and CSS. See [the snapshot workflow](docs/SNAPSHOTS.md). |
-| Compare translation files | Independent local check of two JSON dictionaries in the current tab | Missing, empty or extra keys, type and placeholder differences, plural hints and identical phrases. Try examples/en.json and examples/de.json. |
+| Compare translation files | Independent local check of two JSON dictionaries in the current tab | Missing, empty or extra keys, type and placeholder differences, plural hints and identical phrases. Try [English](examples/en.json) and [German](examples/de.json). |
 
 For a site you control, replace the example domain in https://example.org/{lang}/ with your own. Prism substitutes en, ta, de, ar, hi, ml, te, kn, fr, es, ja or zh. Without the token it requests the same page with different Accept-Language headers. The site decides which content to return. Travel covers English, Tamil, German, Arabic, Hindi, Malayalam, Telugu, Kannada, French, Spanish, Japanese and Chinese. The first five also support the dynamic examples.
 

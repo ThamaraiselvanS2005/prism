@@ -446,6 +446,7 @@ input::file-selector-button {
   overflow: auto;
 }
 #jsonList li {
+  white-space: pre-wrap;
   padding: 7px 0;
   border-bottom: 1px solid #e3e6ee;
 }
