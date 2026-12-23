@@ -229,7 +229,6 @@ if (typeof document !== 'undefined') {
   }
 }
 
-// The Node CLI and both browser interfaces use one comparison engine.
-if (typeof module !== 'undefined' && module.exports) {
-  module.exports = { compareDictionaries, parseDictionary }
-}
+// Node callers use the same parser and rules as both browser interfaces.
+if (typeof module !== 'undefined' && module.exports)
+  module.exports = { parseDictionary, compareDictionaries }

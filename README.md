@@ -11,11 +11,11 @@ Find the checkout label that gets cut off at 200% text size. Compare keyboard pa
 **Check translations without installing a browser.** [Try three sample findings](https://thamaraiselvans2005.github.io/prism/#catalog-demo) or run the same checks locally with Node 22+ from a checkout of main. No npm install, account or API key needed.
 
 ```sh
-node scripts/catalog.mjs --keys examples/catalog/en.json examples/catalog/incomplete.json
-node scripts/catalog.mjs --strict examples/catalog/en.json examples/catalog/ta.json
+node scripts/check-translations.mjs examples/catalog/en.json examples/catalog/incomplete.json --keys
+node scripts/check-translations.mjs examples/catalog/en.json examples/catalog/ta.json --strict
 ```
 
-The first command deliberately exits 1 for a missing key and a blank message. The second exits 0. [Use it in another repository or CI](docs/catalog.md) · [Report an incorrect finding](https://github.com/ThamaraiselvanS2005/prism/issues/new?template=catalog.md)
+The first command deliberately exits 1 for a missing key and a blank message. The second exits 0. [Use it in another repository or CI](docs/TRANSLATION-CI.md) · [Report an incorrect finding](https://github.com/ThamaraiselvanS2005/prism/issues/new?template=catalog.md)
 
 ### Install Prism on a phone or computer
 
@@ -53,6 +53,12 @@ On the main branch, open **dist/Prism-Compare.html** from an extracted copy and 
 [27-second walkthrough](docs/Prism-Demo.mp4) · [Transcript](docs/TRANSCRIPT.md) · [Sample JSON](docs/Prism-Report.json) · [Test evidence](TEST_RESULTS.md) · [Report a mismatch](https://github.com/ThamaraiselvanS2005/prism/issues/new?template=bug.md)
 
 **Public beta.** Website mode does not run page scripts. Check the screenshot before interpreting results. If it only shows a loading message, the dashboard has not been tested. See [rendered snapshots](docs/SNAPSHOTS.md).
+
+## Check translations in CI without installing a browser
+
+With Node.js 22+, run `node scripts/check-translations.mjs examples/en.json examples/de.json` from the main branch. Expect exit 1 for one empty translation and two additional warnings. [Try the fix and use the GitHub Actions example](docs/TRANSLATION-CI.md).
+
+Prism is MIT-licensed. Local checks have no monthly scan quota and require no credit card or account. Desktop website scans require Node.js 22+ and a compatible Chromium browser.
 
 ## Try a translation check without a website
 
