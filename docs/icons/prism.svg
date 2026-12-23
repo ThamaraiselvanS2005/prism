@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <title>Prism</title>
+  <rect width="512" height="512" fill="#1b2364"/>
+  <path d="M256 65 427 353H85Z" fill="#778aff"/>
+  <path d="M256 65 85 353H198Z" fill="#e6eaff"/>
+  <path d="M256 65 198 353H304Z" fill="#a8b5ff"/>
+  <path d="M256 65 304 353H427Z" fill="#5264ed"/>
+  <path d="M256 65 304 353H277Z" fill="#85e4d7"/>
+</svg>
