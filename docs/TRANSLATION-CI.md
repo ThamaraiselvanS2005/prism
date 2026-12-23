@@ -1,0 +1,60 @@
+# Check translations in a build
+
+Use Node.js 22 or newer from the repository root. No browser, npm install, service or login is needed for this command.
+
+```sh
+node scripts/check-translations.mjs examples/en.json examples/de.json
+```
+
+**The example deliberately exits 1.** Six source strings produce three findings. The empty checkout label blocks the build. The changed name placeholder and identical save phrase need review. In a copy of the German file, set checkout to "Weiter zur Kasse", guest to "Hallo {{name}}" and save to "Änderungen speichern". Rerun with your copy as the second argument and expect zero findings.
+
+## Use with your app
+
+Run `node scripts/check-translations.mjs path/to/en.json path/to/de.json`. The first file defines expected structure. Both must be UTF-8 JSON objects, at most 1 MiB each. Duplicate keys, oversized files, invalid input and unreadable files exit 2 and write an error to stderr. Use repository-owned regular files.
+
+| Exit | Meaning |
+| --- | --- |
+| 0 | No blocking differences. Inspect the review count. |
+| 1 | Missing, extra, empty or mistyped entries, or any finding in strict mode. |
+| 2 | The comparison did not complete. Check syntax, limits and paths. |
+
+The JSON summary on stdout groups findings by reason. Add `--strict` to block on review findings, including placeholders, plural variants, identical phrases and possible raw keys. Locale-specific plurals and brands may be intentional. Review complex ICU messages and actual language quality manually. A clean check says nothing about rendered width.
+
+Use `--keys` only for local diagnosis. It adds key paths that can reveal private information. Neither mode emits the translated values. Keep dictionaries and reports out of public issue attachments.
+
+## GitHub Actions example
+
+For a project with translations in `locales/`, copy this workflow to `.github/workflows/translations.yml`. Replace the indicated ref with a reviewed full Prism commit SHA before running. The checker needs the two source files and package metadata listed in sparse-checkout. No npm registry or browser downloads are required.
+
+```yaml
+name: Translation review
+on: [pull_request]
+permissions:
+  contents: read
+jobs:
+  translations:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v6
+        with:
+          repository: ThamaraiselvanS2005/prism
+          ref: REPLACE_WITH_REVIEWED_PRISM_COMMIT_SHA
+          path: .prism-tool
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /scripts/check-translations.mjs
+            /public/catalog.js
+            /package.json
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - run: node .prism-tool/scripts/check-translations.mjs locales/en.json locales/de.json
+```
+
+## Help verify a language
+
+Try one pair of invented strings from a language you use. If the checker produces a misleading result, [open an issue](https://github.com/ThamaraiselvanS2005/prism/issues/new) with the two synthetic entries, expected result, actual reason and Node version. Please omit company text, real names and private paths.
