@@ -1,3 +1,5 @@
+[![Prism — Will your UI fit every language? Accessibility and localization testing. Open the interactive demo.](docs/prism-hero.webp)](https://thamaraiselvans2005.github.io/prism/)
+
 # Prism · local accessibility and translation testing
 
 [![Windows and Linux checks](https://github.com/ThamaraiselvanS2005/prism/actions/workflows/test.yml/badge.svg?branch=main)](https://github.com/ThamaraiselvanS2005/prism/actions/workflows/test.yml) · [Test evidence](TEST_RESULTS.md) · [Known limitations](KNOWN_ISSUES.md)
@@ -12,10 +14,10 @@ Open [Prism](https://thamaraiselvans2005.github.io/prism/) online and wait for *
 
 Turn on airplane mode and reopen Prism. Try the five checkout labels or compare two local translation JSON files (up to 1 MiB each). The app caches only its page, manifest and icons. Files stay on your device. It does not translate websites. **Live website scans still require the desktop setup below.** To pick up an update, open Prism online, close all Prism windows and tabs, then reopen.
 
-[![Tamil checkout at 200% in the demonstration. A single line hides the end of the label. Wrapping restores the complete action.](docs/checkout-lab.png)](https://thamaraiselvans2005.github.io/prism/#lang=ta&scale=200&width=232)
-
 <details>
 <summary><strong>Try it right here. Did fixing the button remove the warning?</strong></summary>
+
+[![Tamil checkout at 200% in the demonstration. A single line hides the end of the label. Wrapping restores the complete action.](docs/checkout-lab.png)](https://thamaraiselvans2005.github.io/prism/#lang=ta&scale=200&width=232)
 
 Both versions below lose the warning. Only one checkout still works.
 
