@@ -6,6 +6,12 @@ Find the checkout label that gets cut off at 200% text size. Compare keyboard pa
 
 **[Try the checkout in five languages](https://thamaraiselvans2005.github.io/prism/)** · [Download the public beta](https://github.com/ThamaraiselvanS2005/prism/releases/tag/v0.5.0-beta.2) · [First scan](START-HERE.md) · [Help test Prism](CONTRIBUTING.md)
 
+### Install Prism on a phone or computer
+
+Open [Prism](https://thamaraiselvans2005.github.io/prism/) online and wait for **Ready offline**. Choose **Install Prism** if offered, or use **Add to Home screen** in Android Chrome or the Share menu in iPhone Safari. Open the Prism icon for a standalone window. **Full screen** is available in supporting browsers.
+
+Turn on airplane mode and reopen Prism. Try the five checkout labels or compare two local translation JSON files (up to 1 MiB each). The app caches only its page, manifest and icons. Files stay on your device. It does not translate websites. **Live website scans still require the desktop setup below.** To pick up an update, open Prism online, close all Prism windows and tabs, then reopen.
+
 [![Tamil checkout at 200% in the demonstration. A single line hides the end of the label. Wrapping restores the complete action.](docs/checkout-lab.png)](https://thamaraiselvans2005.github.io/prism/#lang=ta&scale=200&width=232)
 
 <details>
@@ -110,6 +116,8 @@ Choose **Private summary for all exports** to remove screenshots, selectors, pag
 ![Original and adjusted screens](docs/compare.png)
 
 ## Verify an installation or a capture
+
+After editing the checkout page, icons, manifest or `public/catalog.js`, run `node scripts/sync-pwa.mjs` to refresh the embedded checker and cache version. Run `node --test tests/pwa.test.mjs` after browser setup to verify offline reloads under the GitHub Pages subpath.
 
 Run **npm run self-test** for a seven-step installation check using the bundled checkout. Run **npm run fidelity** to compare the live local setup page with a snapshot at three sizes. See [capture instructions](docs/SNAPSHOTS.md) before using your own synthetic view. Run **npm run endurance** for 20 batches including five cancellations. Linux additionally samples remaining child processes.
 
