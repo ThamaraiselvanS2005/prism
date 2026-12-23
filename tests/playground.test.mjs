@@ -59,6 +59,12 @@ test('public playground measures actual overflow, shares only preset values and 
   assert.equal(await p.inputValue('#lang'), 'en')
   assert.equal(await p.inputValue('#width'), '232')
   assert.deepEqual(errors, [])
-  assert.ok(requests.every((r) => r.startsWith(url)))
-  assert.equal(await p.locator('input,form,iframe').count(), 0)
+  // Local ZIP mode may load the bundled install metadata, but never a remote resource.
+  const local = new Set(['index.html', 'manifest.webmanifest', 'icons/prism-180.png',
+    'icons/prism-192.png', 'icons/prism-512.png'].map(name => new URL(name, url).href))
+  for (const request of requests) assert.ok(local.has(request.split('#')[0]), request)
+  assert.equal(await p.locator('form,iframe,input:not([type="file"])').count(), 0)
+  assert.deepEqual(await p.locator('input').evaluateAll(inputs =>
+    inputs.map(el => [el.id, el.accept, el.closest('dialog')?.id])),
+    [['sourceJson', '.json', 'catalog'], ['targetJson', '.json', 'catalog']])
 })
