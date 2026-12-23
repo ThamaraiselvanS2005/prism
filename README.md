@@ -1,4 +1,4 @@
-[![Prism — Will your UI fit every language? Accessibility and localization testing. Open the interactive demo.](docs/prism-hero.webp)](https://thamaraiselvans2005.github.io/prism/)
+[![Prism — Test your UI across languages. At 200% text size, a single line clips the checkout label while wrapping shows it in full. Open the interactive demo.](docs/prism-hero.webp)](https://thamaraiselvans2005.github.io/prism/)
 
 # Prism · local accessibility and translation testing
 
