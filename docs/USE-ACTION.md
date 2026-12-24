@@ -2,6 +2,8 @@
 
 Prism compares two JSON files in your checkout. Missing or empty translations fail the check. A changed placeholder prompts review. For projects using placeholders, set `fail_placeholders: 'true'` under `with` to block changed placeholders while keeping identical phrases advisory. The pinned example predates this option, so use a reviewed revision containing the new input. Set strict to 'true' to make review findings fail too. The summary shows counts without the strings or their keys.
 
+[Build a workflow locally](https://thamaraiselvans2005.github.io/prism/start.html) to select paths and a review policy. The builder pins [a newer revision](https://github.com/ThamaraiselvanS2005/prism/commit/a2787dc19d4ce6bfcab3aaa0bb6d1a4e41a62a62) with placeholder controls and runs the check on every pull request. The manual sample below uses a path filter and retains the earlier revision covered by the consumer test.
+
 ## Try the example in Prism
 
 The [consumer test](../.github/workflows/translation-example.yml) runs the action against two Tamil examples. The corrected translation must pass. The deliberately incomplete file must fail. It uses the local action from the same checkout.
