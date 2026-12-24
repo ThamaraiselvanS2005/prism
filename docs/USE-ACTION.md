@@ -1,6 +1,8 @@
 # Check a translation in a pull request
 
-Prism compares two JSON files in your checkout. Missing or empty translations fail the check. A changed placeholder prompts review. For projects using placeholders, set `fail_placeholders: 'true'` under `with` to block changed placeholders while keeping identical phrases advisory. The pinned example predates this option, so use a reviewed revision containing the new input. Set strict to 'true' to make review findings fail too. The summary shows counts without the strings or their keys.
+[Generate a workflow locally](https://thamaraiselvans2005.github.io/prism/start.html) for two repository paths or follow the manual steps below. The generated workflow checks every pull request. The sample below filters by path.
+
+Prism compares two JSON files in your checkout. Missing or empty translations fail the check. A changed placeholder prompts review. For projects using placeholders, set `fail_placeholders: 'true'` under `with` to block changed placeholders while keeping identical phrases advisory. The pinned example supports this option. Set strict to 'true' to make review findings fail too. The summary shows counts without the strings or their keys.
 
 ## Try the example in Prism
 
@@ -8,7 +10,7 @@ The [consumer test](../.github/workflows/translation-example.yml) runs the actio
 
 ## Add it to a different project
 
-1. Copy [translations.yml](../examples/translations.yml) to `.github/workflows/translations.yml` in your repository. It pins Prism to [the reviewed action revision](https://github.com/ThamaraiselvanS2005/prism/commit/c108477bdb681d2597acebec7eea1f22c0831091).
+1. Copy [translations.yml](../examples/translations.yml) to `.github/workflows/translations.yml` in your repository. It pins Prism to [the pinned action revision](https://github.com/ThamaraiselvanS2005/prism/commit/a2787dc19d4ce6bfcab3aaa0bb6d1a4e41a62a62).
 2. Change the source and translation paths to match your files. If the folder differs, update the paths filter too. For a first trial, use [English](../examples/catalog/en.json) and [Tamil](../examples/catalog/ta.json) in `locales/`.
 3. Open a pull request adding the workflow. Expect zero findings with those samples. In a follow-up commit, replace the Tamil content with [the incomplete sample](../examples/catalog/incomplete.json). Expect three findings, two blocking. Restore the corrected sample before merging.
 4. After merging, you can run the check manually from Actions. To share a problem, [report a mismatch](https://github.com/ThamaraiselvanS2005/prism/issues/new?template=catalog.md) using invented strings.

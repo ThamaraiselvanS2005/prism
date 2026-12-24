@@ -2,6 +2,8 @@
 
 # Prism · local accessibility and translation testing
 
+[Build a translation workflow](https://thamaraiselvans2005.github.io/prism/start.html) · [Choose a first contribution by skill](https://thamaraiselvans2005.github.io/prism/start.html#help)
+
 [![Windows and Linux checks](https://github.com/ThamaraiselvanS2005/prism/actions/workflows/test.yml/badge.svg?branch=main)](https://github.com/ThamaraiselvanS2005/prism/actions/workflows/test.yml) · [Test evidence](TEST_RESULTS.md) · [Known limitations](KNOWN_ISSUES.md) · [Find a first contribution](CONTRIBUTING.md#choose-a-first-contribution)
 
 Find the checkout label that gets cut off at 200% text size. Compare keyboard paths and accessibility findings before and after a change. Prism runs on your computer using Playwright and axe-core.

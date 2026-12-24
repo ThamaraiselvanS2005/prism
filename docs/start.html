@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Try Prism in your project · Contribute</title>
+<style>
+*{box-sizing:border-box}
+body{margin:auto;max-width:54rem;padding:1.3rem;background:#f5f7fc;color:#172044;font:1rem/1.55 system-ui,sans-serif}
+nav,.row{display:flex;flex-wrap:wrap;gap:1rem;justify-content:space-between}
+a{color:#283cb2;text-underline-offset:.2em}
+h1,h2{line-height:1.2;letter-spacing:-.03em}
+h1{font-size:clamp(2rem,6vw,3.5rem);max-width:18ch}
+section{margin:1.5rem auto;background:white;border:1px solid #ced5ed;border-radius:1rem;padding:clamp(1rem,4vw,2rem)}
+h2{margin-top:0}
+label{font-weight:600;flex:1 1 15rem;min-width:0}
+input,select,button,.download{font:inherit;border:1px solid #68739a;border-radius:.5rem;padding:.65rem;background:white;color:inherit}
+input,select{display:block;width:100%;margin-top:.4rem}
+button,.download{display:inline-block;color:white;background:#293db7;cursor:pointer;border:0}
+:focus-visible{outline:3px solid #c54c06;outline-offset:3px}
+pre{white-space:pre-wrap;background:#eef1ff;padding:1rem;font-size:.9rem}
+li{margin:.7rem 0}
+body{overflow-wrap:anywhere}
+[hidden]{display:none}
+</style>
+<nav><a href="./">△ Prism demo</a><a href="#help">Find a first contribution ↓</a></nav>
+<main>
+<h1>Catch a missing payment amount.</h1>
+<p>A translation can read naturally and still drop <code>{amount}</code>. Try the <a href="./#catalog-demo">broken checkout sample</a> or compare two JSON files in your browser. Files stay on your device.</p>
+<section>
+<h2>Set up a pull request check</h2>
+<p>Use paths relative to your GitHub repository. These examples assume both files exist. The builder runs locally and never reads your files. Use public paths only.</p>
+<div class="row">
+<label>Source JSON<input id="source" autocomplete="off" spellcheck="false" value="locales/en.json"></label>
+<label>Translation JSON<input id="target" autocomplete="off" spellcheck="false" value="locales/ta.json"></label>
+</div>
+<p><label>When should the check fail?
+<select id="policy">
+<option value="default">Blocking findings only</option>
+<option value="tokens">Also fail on placeholder changes</option>
+<option value="strict">Fail on every finding</option>
+</select></label></p>
+<p>Missing or empty translations block by default. Strict mode can flag intentional matches. Review ICU messages and language-specific plurals manually.</p>
+<button id="build">Preview workflow</button>
+<p role="status" id="status"></p>
+<div hidden id="result">
+<a class="download" id="save" download="translations.yml">Download translations.yml</a>
+<p>Review the <a href="https://github.com/ThamaraiselvanS2005/prism/tree/a2787dc19d4ce6bfcab3aaa0bb6d1a4e41a62a62">pinned Prism code</a>. Save the file under <code>.github/workflows/</code>. Open a test PR with a missing translation, then restore it. Confirm both runs before requiring the check. It runs on every pull request and logs counts only.</p>
+<pre id="preview"></pre>
+</div>
+<a href="https://github.com/ThamaraiselvanS2005/prism/blob/main/docs/USE-ACTION.md">Read the setup guide and limitations</a>
+</section>
+<section id="help">
+<h2>Help improve Prism</h2>
+<p>Pick a check that matches your experience. Read the thread first to see if it’s still open and unclaimed.</p>
+<ul>
+<li><a href="https://github.com/ThamaraiselvanS2005/prism/issues/3">Read the Tamil button</a> and describe the next step you expect. A comment is enough.</li>
+<li><a href="https://github.com/ThamaraiselvanS2005/prism/issues/21">Write a Malayalam checkout example</a> with and without the price. Use Node.js 22 or newer.</li>
+<li><a href="https://github.com/ThamaraiselvanS2005/prism/issues/23">Try the sample with a screen reader</a> and document how you find the first problem.</li>
+<li><a href="https://github.com/ThamaraiselvanS2005/prism/issues/22">Test German wrapping at 320px</a> with Playwright and a keyboard.</li>
+</ul>
+<p><a href="https://github.com/ThamaraiselvanS2005/prism/issues?q=is%3Aissue+is%3Aopen+label%3A%22help+wanted%22">View available tasks</a> · <a href="https://github.com/ThamaraiselvanS2005/prism/blob/main/CONTRIBUTING.md">Contribution guide</a></p>
+<p>Found a mismatch on your project? <a href="https://github.com/ThamaraiselvanS2005/prism/issues/new?template=catalog.md">Share a fictional example</a> with the expected and actual result. Omit private paths, customer data and screenshots of real accounts.</p>
+</section>
+</main>
+<script>
+const get = id => document.getElementById(id)
+function reset() {
+  if (get('save').hasAttribute('href')) URL.revokeObjectURL(get('save').href)
+  get('save').removeAttribute('href')
+  get('preview').textContent = ''
+  get('result').hidden = true
+  get('status').textContent = ''
+}
+for (const field of document.querySelectorAll('input,select')) field.addEventListener('input', reset)
+get('build').onclick = () => {
+  reset()
+  const [source, target] = ['source','target'].map(id => get(id).value)
+  const path = /^(?:[A-Za-z0-9_-][A-Za-z0-9_.-]*\/)*[A-Za-z0-9_-][A-Za-z0-9_.-]*\.json$/
+  if (![source,target].every(value => path.test(value) && value.length <= 240)) {
+    get('status').textContent = 'Use relative .json paths up to 240 characters. Start each segment with a letter, number, underscore or hyphen. Use ASCII letters, dots and forward slashes. No spaces.'
+    return
+  }
+  if (source === target) {
+    get('status').textContent = 'Choose two different files.'
+    return
+  }
+  const policy = get('policy').value
+  const yaml = `name: Prism translation check
+on:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  translations:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: ThamaraiselvanS2005/prism@a2787dc19d4ce6bfcab3aaa0bb6d1a4e41a62a62
+        with:
+          source: '${source}'
+          translation: '${target}'
+          fail_placeholders: '${policy === 'tokens'}'
+          strict: '${policy === 'strict'}'
+`
+  get('preview').textContent = yaml
+  get('save').href = URL.createObjectURL(new Blob([yaml], {type:'text/yaml'}))
+  get('result').hidden = false
+  get('status').textContent = 'Workflow ready to review and download.'
+}
+</script>
+</html>
