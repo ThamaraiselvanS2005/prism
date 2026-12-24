@@ -1,0 +1,16 @@
+name: Prism translation check
+description: Compare two JSON translation files locally and report counts without exposing text or key paths.
+inputs:
+  source:
+    description: Path to the source JSON relative to the checked-out repository
+    required: true
+  translation:
+    description: Path to the translated JSON relative to the checked-out repository
+    required: true
+  strict:
+    description: Treat review findings as blocking as well
+    required: false
+    default: 'false'
+runs:
+  using: node24
+  main: scripts/translation-action.mjs
