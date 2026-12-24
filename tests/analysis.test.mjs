@@ -43,6 +43,45 @@ test('distinguish clipping, visible overflow, page width and intentional ellipsi
   assert.equal(r.review, 2)
 })
 
+test('review two-line checkout notes until a keyboard disclosure reveals the full text', async (t) => {
+  const note = 'The parcel will be held at the service counter until the next collection. Please keep the collection number from your receipt.'
+  const { page } = await run(t, `
+    <style>
+      p { max-width: 18ch; }
+      .clamped { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+    </style>
+    <p id="delivery" class="clamped">${note}</p>
+    <button aria-controls="delivery" aria-expanded="false">Delivery details</button>
+    <p id="collection" class="clamped">${note}</p>
+    <script>
+      const button = document.querySelector('button')
+      button.addEventListener('click', () => {
+        const collapsed = document.getElementById(button.getAttribute('aria-controls')).classList.toggle('clamped')
+        button.setAttribute('aria-expanded', String(!collapsed))
+      })
+    </script>
+  `)
+  const button = page.getByRole('button', { name: 'Delivery details' })
+  const noteFindings = async (expanded) => {
+    assert.equal(await button.getAttribute('aria-expanded'), String(expanded))
+    assert.equal(await page.locator('#delivery').evaluate((el) => el.scrollHeight <= el.clientHeight), expanded)
+    const result = await analyze(page, { layout: true })
+    const clipped = result.issues.filter((i) => i.rule === 'text-clip')
+    assert.deepEqual(
+      clipped.map((i) => [i.selector, i.severity, i.confidence]).sort(),
+      (expanded ? ['#collection'] : ['#collection', '#delivery']).map((id) => [id, 'Needs review', 'Manual']),
+    )
+    assert.equal(await button.evaluate((el) => el === document.activeElement), true)
+  }
+
+  await page.keyboard.press('Tab')
+  await noteFindings(false)
+  await page.keyboard.press('Enter')
+  await noteFindings(true)
+  await page.keyboard.press('Space')
+  await noteFindings(false)
+})
+
 test('detect overlapping controls once per pair', async (t) => {
   const r = await run(t, '<button>A</button><button style="margin-left:-14px">B</button>')
   assert.deepEqual(r.rules, ['overlap'])
