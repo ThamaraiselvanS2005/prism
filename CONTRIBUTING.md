@@ -1,5 +1,18 @@
 # Contribute to Prism
 
+## Choose a first contribution
+
+[Browse open tasks](https://github.com/ThamaraiselvanS2005/prism/issues?q=is%3Aissue+is%3Aopen+label%3A%22help+wanted%22) and check the latest comments before starting. If someone is already working on a task, offer an independent check or pick another one.
+
+| If you know… | Try this | What to share |
+| --- | --- | --- |
+| Tamil | [Review the checkout wording](https://github.com/ThamaraiselvanS2005/prism/issues/3) | Explain what you expect after pressing the button. A comment is enough. |
+| Malayalam | [Check a missing payment amount](https://github.com/ThamaraiselvanS2005/prism/issues/21) | Two fictional JSON files and the checker output. Node 22+ is enough. |
+| Screen readers | [Follow the sample results](https://github.com/ThamaraiselvanS2005/prism/issues/23) | A repeatable manual check and what you heard. Use the online demo. |
+| CSS and Playwright | [Test German wrapping at 320px](https://github.com/ThamaraiselvanS2005/prism/issues/22) | One regression test with a clipped and a readable state. |
+
+For a test contribution, see [the keyboard disclosure example](https://github.com/ThamaraiselvanS2005/prism/pull/16). It checks the same control before and after interaction and keeps a second case unchanged to catch false positives.
+
 ## Five minutes, no installation
 
 Open the [Tamil checkout](https://thamaraiselvans2005.github.io/prism/#lang=ta&scale=200&width=232). Compare the two green labels at 100% and 200%. Can you read the last character in the wrapping example? Try keyboard navigation or another script. A report that everything worked on a named device is also useful in an existing test thread.
@@ -13,19 +26,11 @@ Open the [Tamil checkout](https://thamaraiselvans2005.github.io/prism/#lang=ta&s
 1. Fork Prism and make a focused topic branch. For the comparison engine, Node 22+ is enough for **node --test tests/compare.test.mjs**.
 2. Reproduce the problem with a small synthetic fixture. Pair it with a similar case that should pass. Confirm the new test fails before changing behavior.
 3. If you edit comparison sources, run **node scripts/build-compare.mjs**, then **node scripts/build-compare.mjs --check**. Include generated changes. Never replace the bundled example inputs with personal reports.
-4. For a full check, follow [setup](SETUP.md), run **npm test** and **npm run self-test**. For UI changes, test narrow screens and keyboard navigation. Report any unavailable checks.
+4. For a full code check, follow [setup](SETUP.md), run **npm test** and **npm run self-test**. For UI changes, test narrow screens and keyboard navigation. Report any unavailable checks.
 5. Open a pull request explaining the user impact, evidence, remaining uncertainty and any screenshots made with invented data. Link the issue if one exists.
-
-## Starter tasks
-
-- Verify the Tamil demo with a fluent reader. Record whether the visible action is clear and propose a shorter natural label with a meaning-preserving explanation.
-- Add tests for line-clamped text with an accessible disclosure and a deliberately hidden label.
-- Compare long German labels with and without overflow wrapping at 320px. Document browser and fonts.
 
 ## Reproduce the current checks
 
 Run npm test for engine and application checks. Run npm run matrix for the booking, dynamic, labelled, diverse, combined and twelve-language sets. Keep private examples outside version control. When reporting a rendering discrepancy, include the scan status, browser version and a reduced fixture with invented data.
-
-Additional starter tasks include adding a paired Malayalam dictionary example, testing an intentionally unchanged product name, and documenting keyboard focus inside the registration dialog. Each contribution should explain the expected result and attach only synthetic evidence.
 
 Run npm run evaluate for the action-language and layout sets. Include translated and intentionally unchanged controls. Keep a separate evaluation set and disclose tuning. Run npm run fidelity on a synthetic capture, then npm run self-test before sending a patch. See [maintenance](docs/MAINTENANCE.md) and [manual checks](docs/MANUAL-CHECKS.md).
