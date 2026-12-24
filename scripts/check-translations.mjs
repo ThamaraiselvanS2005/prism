@@ -1,7 +1,7 @@
 import { open } from 'node:fs/promises'
 import catalog from '../public/catalog.js'
 
-const usage = 'Usage: node scripts/check-translations.mjs SOURCE.json TARGET.json [--strict] [--keys]'
+const usage = 'Usage: node scripts/check-translations.mjs SOURCE.json TARGET.json [--strict] [--fail-placeholders] [--keys]'
 const limit = 1024 * 1024
 async function load(path, side) {
   let file, raw
@@ -34,13 +34,14 @@ async function run(args) {
   }
   const [source, target, ...flags] = args
   if (!target || source.startsWith('--') || target.startsWith('--') ||
-      flags.some(f => !['--strict', '--keys'].includes(f))) throw Error(usage)
+      flags.some(f => !['--strict', '--fail-placeholders', '--keys'].includes(f))) throw Error(usage)
   const { items, total } = catalog.compareDictionaries(
     await load(source, 'source'), await load(target, 'translation'))
   const reasons = {}
   for (const { reason } of items) reasons[reason] = (reasons[reason] || 0) + 1
   const review = items.filter(i => i.reason.startsWith('Review ')).length
-  const blocking = flags.includes('--strict') ? items.length : items.length - review
+  const promoted = flags.includes('--fail-placeholders') ? reasons['Review placeholder differences'] || 0 : 0
+  const blocking = flags.includes('--strict') ? items.length : items.length - review + promoted
   const result = { sourceStrings: total, findings: items.length, review, blocking, reasons }
   if (flags.includes('--keys')) result.items = items
   // Keep untrusted keys out of CI command syntax, even with --keys.

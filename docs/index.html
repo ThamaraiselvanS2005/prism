@@ -451,7 +451,7 @@
           // Keep syntax and multiplicity. Named variables can move between languages.
           // Positional printf conversions must retain their unnumbered order.
           const token =
-            /%%|\{\{\s*[\p{L}\p{N}_][\p{L}\p{N}\p{M}_.-]*\s*\}\}|[$%]?\{\s*[\p{L}\p{N}_][\p{L}\p{N}\p{M}_.-]*\s*\}|%(?:\([\w.-]+\)|\d+\$)?[-+0]?\d*(?:\.\d+)?[sdfiu]|(?<![\w:/]):[a-zA-Z_]\w*/gu
+            /%%|(?<!\{)\{\}(?!\})|\{\{\s*[\p{L}\p{N}_][\p{L}\p{N}\p{M}_.-]*\s*\}\}|[$%]?\{\s*[\p{L}\p{N}_][\p{L}\p{N}\p{M}_.-]*\s*\}|%(?:\([\w.-]+\)|\d+\$)?[-+0]?\d*(?:\.\d+)?[sdfiu]|(?<![\w:/]):[a-zA-Z_]\w*/gu
           function signature(text) {
             const named = [],
               ordered = []
@@ -576,7 +576,7 @@
           summary.textContent = 'Supported translation formats'
           const description = document.createElement('p')
           description.textContent =
-            'Use UTF-8 JSON objects with nested keys or arrays. Duplicate keys in the same object are rejected. Quotes mark a single key, even if it contains ›. Prism compares paths, types, common raw keys and placeholders such as {name}, {{name}}, ${name}, %{name}, :name, %(name)s and %s. Plural keys such as one, other and items_few are compared structurally. Review language-specific plurals and ICU messages manually. File limits are 10,000 entries, 25 levels and 512 characters per key.'
+            'Use UTF-8 JSON objects with nested keys or arrays. Duplicate keys in the same object are rejected. Quotes mark a single key, even if it contains ›. Prism compares paths, types, common raw keys and placeholders such as {}, {name}, {{name}}, ${name}, %{name}, :name, %(name)s and %s. Plural keys such as one, other and items_few are compared structurally. Review language-specific plurals and ICU messages manually. File limits are 10,000 entries, 25 levels and 512 characters per key.'
           formats.append(summary, description)
           dialog.querySelector('p').after(formats)
           let sequence = 0

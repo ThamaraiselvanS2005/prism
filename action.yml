@@ -7,6 +7,10 @@ inputs:
   translation:
     description: Path to the translated JSON relative to the checked-out repository
     required: true
+  fail_placeholders:
+    description: Block changed placeholders while keeping other review findings advisory
+    required: false
+    default: 'false'
   strict:
     description: Treat review findings as blocking as well
     required: false

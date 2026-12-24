@@ -14,11 +14,11 @@ function fixture(t) {
   writeFileSync(join(root, 'en.json'), '{"checkout":"Pay {amount}"}')
   writeFileSync(join(root, 'தமிழ் demo.json'), '{"checkout":"செலுத்தவும்"}')
   writeFileSync(join(root, 'empty.json'), '{}')
-  return { root, run(translation, strict = 'false') {
+  return { root, run(translation, strict = 'false', placeholders = 'false') {
     return spawnSync(process.execPath, [resolve('scripts/translation-action.mjs')], {
       cwd: temp, encoding: 'utf8', timeout: 15000,
       env: { ...process.env, GITHUB_WORKSPACE: root, INPUT_SOURCE: 'en.json',
-        INPUT_TRANSLATION: translation, INPUT_STRICT: strict },
+        INPUT_TRANSLATION: translation, INPUT_STRICT: strict, INPUT_FAIL_PLACEHOLDERS: placeholders },
     })
   } }
 }
@@ -31,6 +31,8 @@ test('action uses the consumer checkout and keeps key paths and values private',
   assert.doesNotMatch(review.stdout, /checkout|amount|செலுத்தவும்/)
   assert.equal(run('தமிழ் demo.json', 'true').status, 1)
   assert.equal(run('empty.json').status, 1)
+  assert.equal(run('தமிழ் demo.json', 'false', 'true').status, 1)
+  assert.equal(run('தமிழ் demo.json', 'false', 'maybe').status, 2)
 })
 
 test('action rejects invalid flags and paths outside the checkout without logging them', t => {

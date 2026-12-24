@@ -62,3 +62,20 @@ test('Tamil browser sample has the same three findings as the CLI fixtures', () 
   })
   assert.equal(call(source, 'examples/catalog/ta.json', '--strict').status, 0)
 })
+
+test('block lost anonymous placeholders separately from unchanged phrases', t => {
+  const sample = value => JSON.stringify({ app: { restart: value, label: 'Shared label' } })
+  const args = pair(t, sample('Restart {} then {}'), sample('Reiniciar {}'))
+  assert.equal(call(...args).status, 0)
+  const checked = call(...args, '--fail-placeholders')
+  assert.equal(checked.status, 1)
+  const report = JSON.parse(checked.stdout)
+  assert.equal(report.reasons['Review placeholder differences'], 1)
+  assert.equal(report.reasons['Review identical phrase'], 1)
+  assert.equal(report.blocking, 1)
+  assert.equal(JSON.parse(call(...args, '--strict', '--fail-placeholders').stdout).blocking, 2)
+  for (const text of ['Reiniciar {} y {}', 'Reiniciar {{}} {} y {}']) {
+    writeFileSync(args[1], sample(text))
+    assert.equal(call(...args, '--fail-placeholders').status, 0)
+  }
+})
