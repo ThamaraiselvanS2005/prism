@@ -7,6 +7,12 @@ inputs:
   translation:
     description: Path to the translated JSON relative to the checked-out repository
     required: true
+  baseline_source:
+    description: Optional base revision source JSON in the workspace, requires baseline_translation
+    required: false
+  baseline_translation:
+    description: Optional base revision translation JSON in the workspace, requires baseline_source
+    required: false
   fail_placeholders:
     description: Block changed placeholders while keeping other review findings advisory
     required: false
