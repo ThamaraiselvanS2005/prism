@@ -1,6 +1,6 @@
 # Check a translation in a pull request
 
-Prism compares two JSON files in your checkout. Missing or empty translations fail the check. A changed placeholder prompts review. Set strict to 'true' to make review findings fail too. The summary shows counts without the strings or their keys.
+Prism compares two JSON files in your checkout. Missing or empty translations fail the check. A changed placeholder prompts review. For projects using placeholders, set `fail_placeholders: 'true'` under `with` to block changed placeholders while keeping identical phrases advisory. The pinned example predates this option, so use a reviewed revision containing the new input. Set strict to 'true' to make review findings fail too. The summary shows counts without the strings or their keys.
 
 ## Try the example in Prism
 

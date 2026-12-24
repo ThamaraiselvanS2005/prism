@@ -14,13 +14,15 @@ function dictionary(root, input) {
 try {
   const root = realpathSync(process.env.GITHUB_WORKSPACE)
   const strict = process.env.INPUT_STRICT ?? 'false'
-  if (!['true', 'false'].includes(strict)) throw Error()
+  const failPlaceholders = process.env.INPUT_FAIL_PLACEHOLDERS ?? 'false'
+  if (![strict, failPlaceholders].every(value => ['true', 'false'].includes(value))) throw Error()
   const source = dictionary(root, process.env.INPUT_SOURCE)
   const translation = dictionary(root, process.env.INPUT_TRANSLATION)
   process.argv = [process.execPath, process.argv[1], source, translation]
   if (strict === 'true') process.argv.push('--strict')
+  if (failPlaceholders === 'true') process.argv.push('--fail-placeholders')
   await import('./check-translations.mjs')
 } catch {
-  console.error('Check the repository-relative JSON files and the true/false strict input.')
+  console.error('Check the repository-relative JSON files and the true/false action inputs.')
   process.exitCode = 2
 }
