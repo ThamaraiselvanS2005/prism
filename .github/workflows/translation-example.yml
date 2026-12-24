@@ -1,0 +1,42 @@
+name: Translation action example
+on:
+  push:
+    paths:
+      - action.yml
+      - scripts/translation-action.mjs
+      - scripts/check-translations.mjs
+      - public/catalog.js
+      - examples/catalog/**
+      - .github/workflows/translation-example.yml
+  pull_request:
+    paths:
+      - action.yml
+      - scripts/translation-action.mjs
+      - scripts/check-translations.mjs
+      - public/catalog.js
+      - examples/catalog/**
+      - .github/workflows/translation-example.yml
+permissions:
+  contents: read
+jobs:
+  consumer:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: ./
+        with:
+          source: examples/catalog/en.json
+          translation: examples/catalog/ta.json
+          strict: 'true'
+      - id: incomplete
+        uses: ./
+        continue-on-error: true
+        with:
+          source: examples/catalog/en.json
+          translation: examples/catalog/incomplete.json
+      - name: Require detection of incomplete messages
+        if: steps.incomplete.outcome != 'failure'
+        run: exit 1
