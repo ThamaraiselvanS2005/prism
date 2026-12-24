@@ -68,3 +68,17 @@ Try one pair of invented strings from a language you use. If the checker produce
 Using the [Excalidraw locale snapshot](https://github.com/excalidraw/excalidraw/tree/c2afe49b0c37eef1983e65fc6a4a15d873a1fd0c/packages/excalidraw/locales), compare en.json with de-DE.json, fr-FR.json and ta-IN.json. In our local check each pair had 694 non-empty English strings, 53 missing keys and 5 extra keys. Tamil also had 177 empty translations and German had one identical phrase for review. All three returned 1. These are file differences, not verified upstream bugs or evidence of upstream use.
 
 [Share a reproducible mismatch](https://github.com/ThamaraiselvanS2005/prism/issues/new?template=catalog.md) with two synthetic entries and the result you expected. No private files needed.
+
+## Introduce checks when older translations are incomplete
+
+Compare the proposed source and target with the same pair from a trusted base commit. Use Node 22 or newer.
+
+```sh
+node scripts/check-translations.mjs proposed/en.json proposed/fr.json --baseline base/en.json base/fr.json
+```
+
+Exit 0 allows existing findings and fixes. Exit 1 means at least one new blocking path and reason. Exit 2 still means invalid input or configuration. An unchanged missing key passes. Fixing one key while losing another fails, even when totals match. Both pairs use the same flag policy.
+
+The summary retains the current total in `blocking`. In baseline mode it also reports `baselineBlocking`, `newBlocking` and `resolvedBlocking`. Locally, `--keys` adds `newItems` alongside the full `items`. An issue that changes wording at the same path with the same reason counts as existing. A changed reason counts as a resolution plus a new finding. Removing a key from both files is invisible to parity checks. Keep tests for keys used by your application.
+
+Use the PR base SHA each time so fixes stay fixed. Keep running the full comparison periodically. Use the full check for a new locale with no baseline.

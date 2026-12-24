@@ -19,6 +19,11 @@ try {
   const source = dictionary(root, process.env.INPUT_SOURCE)
   const translation = dictionary(root, process.env.INPUT_TRANSLATION)
   process.argv = [process.execPath, process.argv[1], source, translation]
+  const oldSource = process.env.INPUT_BASELINE_SOURCE
+  const oldTranslation = process.env.INPUT_BASELINE_TRANSLATION
+  if (oldSource || oldTranslation) {
+    process.argv.push('--baseline', dictionary(root, oldSource), dictionary(root, oldTranslation))
+  }
   if (strict === 'true') process.argv.push('--strict')
   if (failPlaceholders === 'true') process.argv.push('--fail-placeholders')
   await import('./check-translations.mjs')

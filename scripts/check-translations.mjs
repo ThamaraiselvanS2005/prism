@@ -1,7 +1,7 @@
 import { open } from 'node:fs/promises'
 import catalog from '../public/catalog.js'
 
-const usage = 'Usage: node scripts/check-translations.mjs SOURCE.json TARGET.json [--strict] [--fail-placeholders] [--keys]'
+const usage = 'Usage: node scripts/check-translations.mjs SOURCE.json TARGET.json [--baseline OLD_SOURCE.json OLD_TARGET.json] [--strict] [--fail-placeholders] [--keys]'
 const limit = 1024 * 1024
 async function load(path, side) {
   let file, raw
@@ -33,6 +33,13 @@ async function run(args) {
     return 0
   }
   const [source, target, ...flags] = args
+  const index = flags.indexOf('--baseline')
+  let baseline
+  if (index !== -1) {
+    const [, oldSource, oldTarget] = flags.splice(index, 3)
+    if (!oldTarget || oldSource.startsWith('--') || oldTarget.startsWith('--')) throw Error(usage)
+    baseline = [oldSource, oldTarget]
+  }
   if (!target || source.startsWith('--') || target.startsWith('--') ||
       flags.some(f => !['--strict', '--fail-placeholders', '--keys'].includes(f))) throw Error(usage)
   const { items, total } = catalog.compareDictionaries(
@@ -40,13 +47,26 @@ async function run(args) {
   const reasons = {}
   for (const { reason } of items) reasons[reason] = (reasons[reason] || 0) + 1
   const review = items.filter(i => i.reason.startsWith('Review ')).length
-  const promoted = flags.includes('--fail-placeholders') ? reasons['Review placeholder differences'] || 0 : 0
-  const blocking = flags.includes('--strict') ? items.length : items.length - review + promoted
-  const result = { sourceStrings: total, findings: items.length, review, blocking, reasons }
+  const blocks = ({ reason }) => flags.includes('--strict') || !reason.startsWith('Review ') ||
+    (flags.includes('--fail-placeholders') && reason === 'Review placeholder differences')
+  const current = items.filter(blocks)
+  const result = { sourceStrings: total, findings: items.length, review, blocking: current.length, reasons }
+  if (baseline) {
+    // Compare paths and reasons, so fixing one gap cannot hide a new gap elsewhere.
+    const before = catalog.compareDictionaries(
+      await load(baseline[0], 'baseline source'), await load(baseline[1], 'baseline translation'))
+    const identity = ({ key, reason }) => JSON.stringify([key, reason])
+    const previous = new Set(before.items.filter(blocks).map(identity))
+    result.baselineBlocking = previous.size
+    const added = current.filter(item => !previous.delete(identity(item)))
+    result.newBlocking = added.length
+    result.resolvedBlocking = previous.size
+    if (flags.includes('--keys')) result.newItems = added
+  }
   if (flags.includes('--keys')) result.items = items
   // Keep untrusted keys out of CI command syntax, even with --keys.
   console.log(JSON.stringify(result).replaceAll('::', '\\u003a\\u003a').replaceAll('##', '\\u0023\\u0023'))
-  return blocking ? 1 : 0
+  return (result.newBlocking ?? result.blocking) ? 1 : 0
 }
 
 try {

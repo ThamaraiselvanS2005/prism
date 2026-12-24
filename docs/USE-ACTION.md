@@ -18,3 +18,28 @@ The workflow skips unrelated pull requests. If you require this check on every P
 No npm install, browser, API key or additional checkout step is needed. Use repository-relative paths to regular UTF-8 JSON files up to 1 MiB. Keep secrets out of translation files. The action runs on your runner. Use the [offline CLI](TRANSLATION-CI.md) when files must remain on your computer or you want to avoid hosted runner minutes.
 
 An exit code of 1 means a blocking difference. Exit 2 means a configuration, file or parsing problem. To find exact keys, run the CLI with --keys locally and keep that output private. Check terminology, plural forms and rendered layout separately.
+
+## Block only new findings
+
+Use a reviewed revision containing both baseline inputs. The original pinned example predates this feature. For a pull request job with read-only contents permission, replace the checkout and check steps with the following. Replace the Prism placeholder with a reviewed full commit SHA before use.
+
+```yaml
+steps:
+  - uses: actions/checkout@v6
+    with:
+      path: proposed
+      persist-credentials: false
+  - uses: actions/checkout@v6
+    with:
+      ref: ${{ github.event.pull_request.base.sha }}
+      path: base
+      persist-credentials: false
+  - uses: ThamaraiselvanS2005/prism@REPLACE_WITH_REVIEWED_SHA
+    with:
+      source: proposed/locales/en.json
+      translation: proposed/locales/fr.json
+      baseline_source: base/locales/en.json
+      baseline_translation: base/locales/fr.json
+```
+
+Keep both checkouts separate. Use the pull_request event and do not execute contributor scripts. Omit both baseline inputs for a full check. A single baseline path is an error. [Read the comparison rules](TRANSLATION-CI.md#introduce-checks-when-older-translations-are-incomplete).
