@@ -15,7 +15,7 @@ jobs:
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
-      - uses: ThamaraiselvanS2005/prism@a2787dc19d4ce6bfcab3aaa0bb6d1a4e41a62a62
+      - uses: ThamaraiselvanS2005/prism@c108477bdb681d2597acebec7eea1f22c0831091
         with:
           source: locales/en.json
           translation: locales/ta.json
