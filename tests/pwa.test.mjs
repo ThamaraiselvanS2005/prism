@@ -89,6 +89,9 @@ test('mobile checkout and JSON comparison work after offline reload', async t =>
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true)
   }
   await page.click('#catalogBtn')
+  await page.locator('#sampleJson').press('Enter')
+  assert.equal(await page.locator('#jsonList li').count(), 3)
+  assert.match(await page.textContent('#jsonStatus'), /Sample only/)
   const file = (selector, json) => page.setInputFiles(selector, {
     name: 'example.json', mimeType: 'application/json', buffer: Buffer.from(json),
   })
@@ -97,12 +100,20 @@ test('mobile checkout and JSON comparison work after offline reload', async t =>
   await page.click('#compareJson')
   await page.waitForSelector('#jsonList li')
   assert.match(await page.textContent('#jsonList'), /pay/)
+  assert.equal(await page.locator('#jsonList li').count(), 1)
+  assert.doesNotMatch(await page.textContent('#jsonStatus'), /Sample only/)
   await file('#targetJson', '{')
   await page.click('#compareJson')
   await page.waitForFunction(() => document.getElementById('jsonStatus').textContent.length > 0)
   assert.equal(await page.locator('#jsonList li').count(), 0)
   await page.click('#closeJson')
   await page.waitForFunction(() => !document.getElementById('sourceJson').files.length)
+  await page.goto(base + "index.html#catalog-demo")
+  await page.locator("#catalog[open]").waitFor({timeout:5000})
+  assert.equal(await page.locator("#jsonList li").count(), 3)
+  assert.equal(await page.evaluate(() => document.activeElement.id), "jsonStatus")
+  await page.keyboard.press("Escape")
+  await page.locator("#catalog").waitFor({state:"hidden"})
   const cached = await page.evaluate(async () => {
     const cache = await caches.open((await caches.keys())[0])
     return (await cache.keys()).map(r => r.url)

@@ -52,3 +52,13 @@ test('invalid inputs report exit 2 without printing file paths or contents', t =
   assert.equal(call(...args, '--unknown').status, 2)
   assert.equal(call('--help').status, 0)
 })
+
+test('Tamil browser sample has the same three findings as the CLI fixtures', () => {
+  const source = 'examples/catalog/en.json'
+  const result = call(source, 'examples/catalog/incomplete.json')
+  assert.equal(result.status, 1)
+  assert.deepEqual(JSON.parse(result.stdout).reasons, {
+    'Review placeholder differences': 1, 'Missing key': 1, 'Empty translation': 1,
+  })
+  assert.equal(call(source, 'examples/catalog/ta.json', '--strict').status, 0)
+})

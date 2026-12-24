@@ -66,7 +66,8 @@ test('setup and report fit narrow widths, filters reset and export metrics remai
   await proof(p, 'setup')
   await p.click('#preset')
   await p.click('#run')
-  await p.waitForSelector('#report h1')
+  // A complete multi-viewport scan can outlast the UI interaction timeout on shared runners.
+  await p.waitForSelector('#report h1', { timeout: 60000 })
   await proof(p, 'report')
   const search = p.locator('.r-tools input')
   await search.fill('missing-search-result-123')

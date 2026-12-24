@@ -58,3 +58,9 @@ jobs:
 ## Help verify a language
 
 Try one pair of invented strings from a language you use. If the checker produces a misleading result, [open an issue](https://github.com/ThamaraiselvanS2005/prism/issues/new) with the two synthetic entries, expected result, actual reason and Node version. Please omit company text, real names and private paths.
+
+## Reproduce an independent compatibility check
+
+Using the [Excalidraw locale snapshot](https://github.com/excalidraw/excalidraw/tree/c2afe49b0c37eef1983e65fc6a4a15d873a1fd0c/packages/excalidraw/locales), compare en.json with de-DE.json, fr-FR.json and ta-IN.json. In our local check each pair had 694 non-empty English strings, 53 missing keys and 5 extra keys. Tamil also had 177 empty translations and German had one identical phrase for review. All three returned 1. These are file differences, not verified upstream bugs or evidence of upstream use.
+
+[Share a reproducible mismatch](https://github.com/ThamaraiselvanS2005/prism/issues/new?template=catalog.md) with two synthetic entries and the result you expected. No private files needed.

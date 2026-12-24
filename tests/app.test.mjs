@@ -114,7 +114,8 @@ test('browser workflow, narrow screen, exports and cancellation', async (t) => {
   await p.check('#spacing')
   await p.check('#baseline')
   await p.click('#run')
-  await p.waitForSelector('#report h1')
+  // A complete multi-viewport scan can outlast the UI interaction timeout on shared runners.
+  await p.waitForSelector('#report h1', { timeout: 60000 })
   await p.selectOption('select[aria-label="All languages"]', { label: 'Tamil' })
   await p.waitForSelector('.r-mark')
   await p.locator('.r-list button').filter({ hasText: 'Possible text clipping' }).last().click()
