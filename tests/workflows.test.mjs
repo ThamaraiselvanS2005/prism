@@ -127,7 +127,8 @@ test('stop after a completed dynamic example, preserve its report, then retest',
   assert(data.cancelled && data.runs.length >= 1 && data.statistics.skipped > 0)
   await p.waitForTimeout(500)
   await p.click('#again')
-  await p.waitForSelector('#report h1')
+  // The retest scans all four states. Keep the shorter timeout for ordinary UI steps.
+  await p.waitForSelector('#report h1', { timeout: 60000 })
   const complete = await download(p)
   assert.equal(complete.statistics.analyzed, 4)
   assert.equal(complete.statistics.skipped, 0)

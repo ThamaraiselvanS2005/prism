@@ -8,27 +8,12 @@ The [consumer test](../.github/workflows/translation-example.yml) runs the actio
 
 ## Add it to a different project
 
-Save this as .github/workflows/translations.yml in the consuming repository. Adjust the paths and replace REVIEWED_SHA with the full SHA of a reviewed Prism commit that contains action.yml. A release from before this action was added will not work.
+1. Copy [translations.yml](../examples/translations.yml) to `.github/workflows/translations.yml` in your repository. It pins Prism to [the reviewed action revision](https://github.com/ThamaraiselvanS2005/prism/commit/c108477bdb681d2597acebec7eea1f22c0831091).
+2. Change the source and translation paths to match your files. If the folder differs, update the paths filter too. For a first trial, use [English](../examples/catalog/en.json) and [Tamil](../examples/catalog/ta.json) in `locales/`.
+3. Open a pull request adding the workflow. Expect zero findings with those samples. In a follow-up commit, replace the Tamil content with [the incomplete sample](../examples/catalog/incomplete.json). Expect three findings, two blocking. Restore the corrected sample before merging.
+4. After merging, you can run the check manually from Actions. To share a problem, [report a mismatch](https://github.com/ThamaraiselvanS2005/prism/issues/new?template=catalog.md) using invented strings.
 
-```yaml
-name: Translation check
-on: [pull_request]
-permissions:
-  contents: read
-jobs:
-  translations:
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    steps:
-      - uses: actions/checkout@v6
-        with:
-          persist-credentials: false
-      - uses: ThamaraiselvanS2005/prism@REVIEWED_SHA
-        with:
-          source: locales/en.json
-          translation: locales/ta.json
-          strict: 'false'
-```
+The workflow skips unrelated pull requests. If you require this check on every PR, remove the paths filter.
 
 No npm install, browser, API key or additional checkout step is needed. Use repository-relative paths to regular UTF-8 JSON files up to 1 MiB. Keep secrets out of translation files. The action runs on your runner. Use the [offline CLI](TRANSLATION-CI.md) when files must remain on your computer or you want to avoid hosted runner minutes.
 

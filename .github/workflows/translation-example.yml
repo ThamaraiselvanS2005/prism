@@ -2,6 +2,7 @@ name: Translation action example
 on:
   push:
     paths:
+      - examples/translations.yml
       - action.yml
       - scripts/translation-action.mjs
       - scripts/check-translations.mjs
@@ -10,6 +11,7 @@ on:
       - .github/workflows/translation-example.yml
   pull_request:
     paths:
+      - examples/translations.yml
       - action.yml
       - scripts/translation-action.mjs
       - scripts/check-translations.mjs
@@ -40,3 +42,28 @@ jobs:
       - name: Require detection of incomplete messages
         if: steps.incomplete.outcome != 'failure'
         run: exit 1
+
+  pinned-consumer:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /examples/catalog/
+            /examples/translations.yml
+      - name: Prepare a workspace with only consumer files
+        run: |
+          test ! -f action.yml
+          test ! -d scripts
+          mkdir locales
+          cp examples/catalog/en.json examples/catalog/ta.json locales/
+          grep -Fq 'uses: ThamaraiselvanS2005/prism@c108477bdb681d2597acebec7eea1f22c0831091' examples/translations.yml
+      - uses: ThamaraiselvanS2005/prism@c108477bdb681d2597acebec7eea1f22c0831091
+        with:
+          source: locales/en.json
+          translation: locales/ta.json
+          strict: 'false'

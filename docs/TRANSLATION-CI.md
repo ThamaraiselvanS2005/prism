@@ -22,9 +22,11 @@ The JSON summary on stdout groups findings by reason. Add `--strict` to block on
 
 Use `--keys` only for local diagnosis. It adds key paths that can reveal private information. Neither mode emits the translated values. Keep dictionaries and reports out of public issue attachments.
 
-## GitHub Actions example
+## GitHub Actions
 
-For a project with translations in `locales/`, copy this workflow to `.github/workflows/translations.yml`. Replace the indicated ref with a reviewed full Prism commit SHA before running. The checker needs the two source files and package metadata listed in sparse-checkout. No npm registry or browser downloads are required.
+[Use the pinned translation action](USE-ACTION.md) for a single check. The following example is for projects that need the CLI files available to subsequent steps.
+
+For a project with translations in `locales/`, copy this workflow to `.github/workflows/translations.yml`. Review the pinned Prism revision before running. The checker needs the two source files and package metadata listed in sparse-checkout. No npm registry or browser downloads are required.
 
 ```yaml
 name: Translation review
@@ -41,7 +43,7 @@ jobs:
       - uses: actions/checkout@v6
         with:
           repository: ThamaraiselvanS2005/prism
-          ref: REPLACE_WITH_REVIEWED_PRISM_COMMIT_SHA
+          ref: c108477bdb681d2597acebec7eea1f22c0831091
           path: .prism-tool
           persist-credentials: false
           sparse-checkout-cone-mode: false

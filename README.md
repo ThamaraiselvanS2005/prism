@@ -15,7 +15,7 @@ node scripts/check-translations.mjs examples/catalog/en.json examples/catalog/in
 node scripts/check-translations.mjs examples/catalog/en.json examples/catalog/ta.json --strict
 ```
 
-The first command deliberately exits 1 for a missing key and a blank message. The second exits 0. [Use it in another repository or CI](docs/TRANSLATION-CI.md) · [Report an incorrect finding](https://github.com/ThamaraiselvanS2005/prism/issues/new?template=catalog.md)
+The first command deliberately exits 1 for a missing key and a blank message. The second exits 0. [Add the GitHub Action](docs/USE-ACTION.md) · [Use the offline CLI](docs/TRANSLATION-CI.md) · [Report an incorrect finding](https://github.com/ThamaraiselvanS2005/prism/issues/new?template=catalog.md)
 
 ### Install Prism on a phone or computer
 

@@ -1,0 +1,22 @@
+name: Translation check
+on:
+  pull_request:
+    paths:
+      - 'locales/**'
+      - '.github/workflows/translations.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  translations:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: ThamaraiselvanS2005/prism@c108477bdb681d2597acebec7eea1f22c0831091
+        with:
+          source: locales/en.json
+          translation: locales/ta.json
+          strict: 'false'
