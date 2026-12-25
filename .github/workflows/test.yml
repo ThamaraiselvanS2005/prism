@@ -17,7 +17,14 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci --ignore-scripts
+      # The hosted Linux runner's Chrome supports the required sandbox.
+      - name: Select sandboxed Chrome on Linux
+        if: runner.os == 'Linux'
+        run: |
+          test -x /usr/bin/google-chrome
+          echo 'CHROME_PATH=/usr/bin/google-chrome' >> "$GITHUB_ENV"
       - name: Install Chromium matched to the locked Playwright version
+        if: runner.os != 'Linux'
         run: node node_modules/playwright/cli.js install chromium
       - if: runner.os == 'Linux'
         run: sudo apt-get update && sudo apt-get install -y fonts-noto-core fonts-noto-cjk
