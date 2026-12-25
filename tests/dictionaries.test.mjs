@@ -45,6 +45,14 @@ test('interpolation uses style, multiplicity and variable names without requirin
     ['%%d', '%%s', false],
     ['%{item}', '%{count}', true],
     ['{{பயனர்}}', '{{விலை}}', true],
+    ['Shortcut:Ctrl+T', '快捷鍵:Ctrl+T', false],
+    ['Shortcut:Ctrl+T', '快捷鍵: Ctrl+T', false],
+    ['Shortcut:Ctrl+T', 'शॉर्टकट:Ctrl+T', false],
+    ['Shortcut:Ctrl+T', 'குறுக்குவழி:Ctrl+T', false],
+    ['Hello :name', '你好', true],
+    ['Hello :name', '你好 :name', false],
+    ['See https://example.com', 'देखें https://example.com', false],
+    ['At 12:30', '12:30 बजे', false],
   ]
   for (const [a, b, expected] of samples)
     assert.equal(
