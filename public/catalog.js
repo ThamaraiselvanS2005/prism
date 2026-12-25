@@ -33,10 +33,38 @@ function compareDictionaries(source, translation) {
   // never equate a width after the index (%[1]05d) with ordinary %05d.
   const token =
     /%%|(?<!\{)\{\}(?!\})|\{\{\s*[\p{L}\p{N}_][\p{L}\p{N}\p{M}_.-]*\s*\}\}|[$%]?\{\s*[\p{L}\p{N}_][\p{L}\p{N}\p{M}_.-]*\s*\}|%\[[1-9]\d*\][sdf]|%(?:\([\w.-]+\)|\d+\$)?[-+0]?\d*(?:\.\d+)?[sdfiu]|(?<![\p{L}\p{N}\p{M}_:/]):[a-zA-Z_]\w*/gu
+  // A flat ICU plural uses one argument, regardless of the number of branches.
+  // Leave nested messages, quoting, offsets and mixed interpolation for review.
+  function simplePlurals(text) {
+    const header = /\{\s*([\p{L}\p{N}_][\p{L}\p{N}\p{M}_.-]*)\s*,\s*plural\s*,/gu
+    const branch = /\s*(zero|one|two|few|many|other|=\d+)\s*\{([^{}']*)\}/y
+    const end = /\s*\}/y
+    let result = '', start = 0
+    for (const match of text.matchAll(header)) {
+      if (/['{$%\\]/.test(text[match.index - 1] || '')) return null
+      const seen = new Set()
+      let pos = match.index + match[0].length
+      while (true) {
+        branch.lastIndex = pos
+        const part = branch.exec(text)
+        if (!part) break
+        if (seen.has(part[1]) || part[2].search(token) !== -1) return null
+        seen.add(part[1])
+        pos = branch.lastIndex
+      }
+      end.lastIndex = pos
+      if (!seen.has('other') || !end.test(text) || text[end.lastIndex] === '}') return null
+      result += text.slice(start, match.index) + '{' + match[1] + '}'
+      start = end.lastIndex
+    }
+    return result + text.slice(start)
+  }
   function signature(text) {
     const tokens = []
     let nextIndex = 1
-    for (const [raw] of text.matchAll(token)) {
+    const normalized = simplePlurals(text)
+    if (normalized === null) return 'manual:' + text
+    for (const [raw] of normalized.matchAll(token)) {
       if (raw === '%%') continue
       const indexed = /^%\[(\d+)\]/.exec(raw)
       if (indexed) {
@@ -164,7 +192,7 @@ if (typeof document !== 'undefined') {
   summary.textContent = 'Supported translation formats'
   const description = document.createElement('p')
   description.textContent =
-    'Use UTF-8 JSON objects with nested keys or arrays. Duplicate keys in the same object are rejected. Quotes mark a single key, even if it contains ›. Prism compares paths, types, common raw keys and placeholders such as {}, {name}, {{name}}, ${name}, %{name}, :name, %(name)s and %s. Plural keys such as one, other and items_few are compared structurally. Review language-specific plurals and ICU messages manually. File limits are 10,000 entries, 25 levels and 512 characters per key.'
+    'Use UTF-8 JSON objects with nested keys or arrays. Duplicate keys in the same object are rejected. Quotes mark a single key, even if it contains ›. Prism compares paths, types, common raw keys and placeholders such as {}, {name}, {{name}}, ${name}, %{name}, :name, %(name)s and %s. Plural keys such as one, other and items_few are compared structurally. A simple ICU plural with plain text branches counts as one named argument. Review plural wording and complex ICU messages manually. File limits are 10,000 entries, 25 levels and 512 characters per key.'
   formats.append(summary, description)
   dialog.querySelector('p').after(formats)
   let sequence = 0
