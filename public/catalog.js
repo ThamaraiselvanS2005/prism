@@ -27,18 +27,28 @@ function compareDictionaries(source, translation) {
   // A colon variable needs a non-word boundary before it in any script, so a
   // shortcut after a label (Shortcut:Ctrl+T, 快捷鍵:Ctrl+T) is not a placeholder.
   // Keep syntax and multiplicity. Named variables can move between languages.
-  // Positional printf conversions must retain their unnumbered order.
+  // Unnumbered printf conversions map to 1-based Go argument indexes so
+  // translations can reorder with %[n]; mixed forms advance after [n].
+  // Only simple Go %[n]s, %[n]d and %[n]f are supported. In particular,
+  // never equate a width after the index (%[1]05d) with ordinary %05d.
   const token =
-    /%%|(?<!\{)\{\}(?!\})|\{\{\s*[\p{L}\p{N}_][\p{L}\p{N}\p{M}_.-]*\s*\}\}|[$%]?\{\s*[\p{L}\p{N}_][\p{L}\p{N}\p{M}_.-]*\s*\}|%(?:\([\w.-]+\)|\d+\$)?[-+0]?\d*(?:\.\d+)?[sdfiu]|(?<![\p{L}\p{N}\p{M}_:/]):[a-zA-Z_]\w*/gu
+    /%%|(?<!\{)\{\}(?!\})|\{\{\s*[\p{L}\p{N}_][\p{L}\p{N}\p{M}_.-]*\s*\}\}|[$%]?\{\s*[\p{L}\p{N}_][\p{L}\p{N}\p{M}_.-]*\s*\}|%\[[1-9]\d*\][sdf]|%(?:\([\w.-]+\)|\d+\$)?[-+0]?\d*(?:\.\d+)?[sdfiu]|(?<![\p{L}\p{N}\p{M}_:/]):[a-zA-Z_]\w*/gu
   function signature(text) {
-    const named = [],
-      ordered = []
+    const tokens = []
+    let nextIndex = 1
     for (const [raw] of text.matchAll(token)) {
       if (raw === '%%') continue
-      if (/^%[-+0]?\d*(?:\.\d+)?[sdfiu]$/.test(raw)) ordered.push(raw)
-      else named.push(raw.replace(/\s/g, ''))
+      const indexed = /^%\[(\d+)\]/.exec(raw)
+      if (indexed) {
+        tokens.push(raw)
+        nextIndex = Number(indexed[1]) + 1
+      } else if (/^%[-+0]?\d*(?:\.\d+)?[sdfiu]$/.test(raw)) {
+        tokens.push('%[' + nextIndex++ + ']' + raw.slice(1))
+      } else {
+        tokens.push(raw.replace(/\s/g, ''))
+      }
     }
-    return JSON.stringify([named.sort(), ordered])
+    return JSON.stringify(tokens.sort())
   }
   const pluralPart = /(?:^|[._])(zero|one|two|few|many|other|=\d+)$/
   // Plural categories vary by locale. Report shape differences for review only.
