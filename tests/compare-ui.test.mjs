@@ -23,8 +23,15 @@ test('offline keyboard workflow, Tamil filter, CLI parity and counts privacy', a
   await p.goto(url)
   await p.press('#sample', 'Enter')
   await p.press('#swap', 'Enter')
-  await p.press('#locale', 'End')
-  await p.press('#filter', 'Home')
+  // Native select navigation keys differ on macOS. Type ahead by label,
+  // then move focus to commit the choice without opening a native popup.
+  const locale = p.locator('#locale')
+  assert.equal(await locale.inputValue(), '')
+  assert.match(await p.innerText('#list'), /English/)
+  await locale.press('t')
+  await locale.press('Tab')
+  assert.equal(await locale.inputValue(), 'ta', 'Keyboard should select Tamil')
+  assert.equal(await p.inputValue('#filter'), '', 'Status should remain All changes')
   assert.match(await p.innerText('#list'), /Tamil/)
   assert.doesNotMatch(await p.innerText('#list'), /English/)
   async function download() {
