@@ -24,10 +24,12 @@ function compareDictionaries(source, translation) {
   validate(translation)
   const items = []
 
+  // A colon variable needs a non-word boundary before it in any script, so a
+  // shortcut after a label (Shortcut:Ctrl+T, 快捷鍵:Ctrl+T) is not a placeholder.
   // Keep syntax and multiplicity. Named variables can move between languages.
   // Positional printf conversions must retain their unnumbered order.
   const token =
-    /%%|(?<!\{)\{\}(?!\})|\{\{\s*[\p{L}\p{N}_][\p{L}\p{N}\p{M}_.-]*\s*\}\}|[$%]?\{\s*[\p{L}\p{N}_][\p{L}\p{N}\p{M}_.-]*\s*\}|%(?:\([\w.-]+\)|\d+\$)?[-+0]?\d*(?:\.\d+)?[sdfiu]|(?<![\w:/]):[a-zA-Z_]\w*/gu
+    /%%|(?<!\{)\{\}(?!\})|\{\{\s*[\p{L}\p{N}_][\p{L}\p{N}\p{M}_.-]*\s*\}\}|[$%]?\{\s*[\p{L}\p{N}_][\p{L}\p{N}\p{M}_.-]*\s*\}|%(?:\([\w.-]+\)|\d+\$)?[-+0]?\d*(?:\.\d+)?[sdfiu]|(?<![\p{L}\p{N}\p{M}_:/]):[a-zA-Z_]\w*/gu
   function signature(text) {
     const named = [],
       ordered = []
