@@ -75,6 +75,35 @@ test('interpolation uses style, multiplicity and variable names without requirin
       a,
     )
 })
+const cart = '{count, plural, one {# item} other {# items}} for {name}'
+for (const [translation, reviews] of [
+  ['{name} için {count} ürün', 0],
+  ['{name} için ürün', 1],
+  ['{count} ürün', 1],
+]) {
+  test('ICU plural compared with ' + translation, () => {
+    const result = compare({ cart }, { cart: translation })
+    assert.equal(result.items.length, reviews)
+    if (reviews) assert.equal(result.items[0].reason, 'Review placeholder differences')
+  })
+}
+test('flat plurals count once and ambiguous ICU messages stay visible for review', () => {
+  const samples = [
+    ['{n}', '{n, plural, =0 {None} one {One} other {# items}}', 0],
+    [cart + ' {count}', '{name} {count}', 1],
+    ['Use { or }', 'Braces { or }', 0],
+    ['Text {…} {n}', '{n} items', 0],
+    ['{n, plural, other {#}} {m, plural, other {#}}', '{m} {n}', 0],
+    ['{n, plural, other {#} other {#}}', '{n}', 1],
+    ['{n, plural, other {{name} has #}}', '{name} {n}', 1],
+    ['{n, plural, one {# item}}', '{n}', 1],
+    ['{n, plural, offset:1 other {# items}}', '{n}', 1],
+    ['{n, plural, other {# %s}}', '{n}', 1],
+    ["'{n, plural, other {#}}'", '{n}', 1],
+  ]
+  for (const [a, b, expected] of samples)
+    assert.equal(compare({ msg: a }, { msg: b }).items.length, expected, a)
+})
 test('plural branches and i18next suffixes remain manual review candidates', () => {
   const r = compare(
     { things: { one: 'One', other: 'Many' }, qty_one: 'One', qty_other: 'Many' },
