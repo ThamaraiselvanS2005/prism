@@ -45,6 +45,13 @@ test('interpolation uses style, multiplicity and variable names without requirin
     ['%%d', '%%s', false],
     ['%{item}', '%{count}', true],
     ['{{பயனர்}}', '{{விலை}}', true],
+    ['%s uses %s', '%[2]s uses %[1]s', false],
+    ['%[1]s uses %[2]s', '%[1]s uses %[1]s', true],
+    ['%[1]s uses %[1]s', '%[1]s', true],
+    ['%[1]s', '%[1]d', true],
+    ['%[1]s', '%[2]s', true],
+    ['%[2]s %s', '%[2]s %[3]s', false],
+    ['%%[1]s %s', '%%[2]s %[1]s', false],
   ]
   for (const [a, b, expected] of samples)
     assert.equal(

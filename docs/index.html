@@ -450,18 +450,27 @@
           const items = []
 
           // Keep syntax and multiplicity. Named variables can move between languages.
-          // Positional printf conversions must retain their unnumbered order.
+          // Unnumbered printf conversions map to 1-based Go argument indexes so
+          // translations can reorder with %[n]; mixed forms advance after [n].
+          // Unsupported Go forms: dynamic width/precision (*) and flags before [n].
           const token =
-            /%%|(?<!\{)\{\}(?!\})|\{\{\s*[\p{L}\p{N}_][\p{L}\p{N}\p{M}_.-]*\s*\}\}|[$%]?\{\s*[\p{L}\p{N}_][\p{L}\p{N}\p{M}_.-]*\s*\}|%(?:\([\w.-]+\)|\d+\$)?[-+0]?\d*(?:\.\d+)?[sdfiu]|(?<![\w:/]):[a-zA-Z_]\w*/gu
+            /%%|(?<!\{)\{\}(?!\})|\{\{\s*[\p{L}\p{N}_][\p{L}\p{N}\p{M}_.-]*\s*\}\}|[$%]?\{\s*[\p{L}\p{N}_][\p{L}\p{N}\p{M}_.-]*\s*\}|%(?:\([\w.-]+\)|\d+\$|\[\d+\])?[-+0]?\d*(?:\.\d+)?[sdfiu]|(?<![\w:/]):[a-zA-Z_]\w*/gu
           function signature(text) {
-            const named = [],
-              ordered = []
+            const tokens = []
+            let nextIndex = 1
             for (const [raw] of text.matchAll(token)) {
               if (raw === '%%') continue
-              if (/^%[-+0]?\d*(?:\.\d+)?[sdfiu]$/.test(raw)) ordered.push(raw)
-              else named.push(raw.replace(/\s/g, ''))
+              const indexed = /^%\[(\d+)\]/.exec(raw)
+              if (indexed) {
+                tokens.push(raw)
+                nextIndex = Number(indexed[1]) + 1
+              } else if (/^%[-+0]?\d*(?:\.\d+)?[sdfiu]$/.test(raw)) {
+                tokens.push('%[' + nextIndex++ + ']' + raw.slice(1))
+              } else {
+                tokens.push(raw.replace(/\s/g, ''))
+              }
             }
-            return JSON.stringify([named.sort(), ordered])
+            return JSON.stringify(tokens.sort())
           }
           const pluralPart = /(?:^|[._])(zero|one|two|few|many|other|=\d+)$/
           // Plural categories vary by locale. Report shape differences for review only.
