@@ -25,6 +25,48 @@ test('bundled translations have one blocking issue and two review findings', () 
   assert.equal(report.review, 2)
   assert.doesNotMatch(r.stdout, /cart|heading|Hallo|guest/)
 })
+test('report-only preserves findings and baseline counts but exits zero', t => {
+  const [source, blank] = pair(t, '{"pay":"Pay"}', '{"pay":""}')
+  for (const flags of [[], ['--baseline', source, source]]) {
+    const normal = call(source, blank, ...flags)
+    const report = call(source, blank, ...flags, '--report-only')
+    assert.equal(normal.status, 1)
+    assert.equal(report.status, 0, report.stderr)
+    assert.equal(report.stdout, normal.stdout)
+    const counts = JSON.parse(report.stdout)
+    assert.equal(counts.blocking, 1)
+    if (flags.length) assert.equal(counts.newBlocking, 1)
+  }
+})
+
+test('report-only keeps strict and placeholder policies in the report', t => {
+  const args = pair(t, '{"pay":"Pay {cost}"}', '{"pay":"Payer"}')
+  for (const policy of ['--strict', '--fail-placeholders']) {
+    const normal = call(...args, policy, '--keys')
+    const report = call(...args, policy, '--keys', '--report-only')
+    assert.equal(normal.status, 1)
+    assert.equal(report.status, 0, report.stderr)
+    assert.equal(report.stdout, normal.stdout)
+    assert.equal(JSON.parse(report.stdout).blocking, 1)
+  }
+})
+
+test('report-only still rejects invalid files and arguments', t => {
+  const [source, bad] = pair(t, '{"pay":"Pay"}', '{')
+  for (const args of [
+    [source, bad],
+    [source, bad + '.missing'],
+    [source, source, '--unknown'],
+    [source, source, '--baseline', source, bad],
+  ]) {
+    const result = call(...args, '--report-only')
+    assert.equal(result.status, 2)
+    assert.equal(result.stdout, '')
+    assert.ok(JSON.parse(result.stderr).error)
+    assert.equal(result.stderr, call(...args).stderr)
+  }
+})
+
 test('renamed placeholder is advisory unless strict, reordered names pass', t => {
   const args = pair(t, '{"x":"{a} {b}"}', '{"x":"{b} {c}"}')
   assert.equal(call(...args).status, 0)
