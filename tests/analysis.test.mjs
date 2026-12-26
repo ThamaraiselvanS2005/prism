@@ -43,6 +43,40 @@ test('distinguish clipping, visible overflow, page width and intentional ellipsi
   assert.equal(r.review, 2)
 })
 
+test('a German checkout button at 320px stops clipping when its label wraps', async (t) => {
+  const page = await browser.newPage({ viewport: { width: 320, height: 800 } })
+  t.after(() => page.close())
+  const label = 'Zahlungsmethode auswählen'
+  await page.setContent(`
+    <!doctype html><html lang="de"><title>Kasse</title>
+    <a href="#back">Zurück</a>
+    <button id="payment" style="width: 120px; height: 40px; font: 16px sans-serif;
+      white-space: nowrap; overflow: hidden">${label}</button>
+  `)
+  const button = page.getByRole('button', { name: label, exact: true })
+  const check = async (clipped) => {
+    const fit = await button.evaluate((el) => ({
+      width: el.getBoundingClientRect().width,
+      horizontal: el.scrollWidth > el.clientWidth,
+      vertical: el.scrollHeight > el.clientHeight,
+    }))
+    assert.deepEqual(fit, { width: 120, horizontal: clipped, vertical: false })
+    const { issues } = await analyze(page, { layout: true })
+    assert.equal(issues.some((i) => i.selector === '#payment' && i.rule === 'text-clip'), clipped)
+    await page.getByRole('link', { name: 'Zurück' }).focus()
+    await page.keyboard.press('Tab')
+    assert.equal(await button.evaluate((el) => el === document.activeElement), true)
+  }
+
+  await check(true)
+  await button.evaluate((el) => {
+    el.style.whiteSpace = 'normal'
+    el.style.overflowWrap = 'anywhere'
+    el.style.height = 'auto'
+  })
+  await check(false)
+})
+
 test('review two-line checkout notes until a keyboard disclosure reveals the full text', async (t) => {
   const note = 'The parcel will be held at the service counter until the next collection. Please keep the collection number from your receipt.'
   const { page } = await run(t, `
