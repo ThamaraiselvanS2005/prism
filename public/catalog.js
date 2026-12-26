@@ -31,8 +31,10 @@ function compareDictionaries(source, translation) {
   // translations can reorder with %[n]; mixed forms advance after [n].
   // Only simple Go %[n]s, %[n]d and %[n]f are supported. In particular,
   // never equate a width after the index (%[1]05d) with ordinary %05d.
+  // Python numeric fields allow a sign, width, grouping and precision.
+  // Consume doubled opening braces first so {{{amount:.2f}}} still counts once.
   const token =
-    /%%|(?<!\{)\{\}(?!\})|\{\{\s*[\p{L}\p{N}_][\p{L}\p{N}\p{M}_.-]*\s*\}\}|[$%]?\{\s*[\p{L}\p{N}_][\p{L}\p{N}\p{M}_.-]*\s*\}|%\[[1-9]\d*\][sdf]|%(?:\([\w.-]+\)|<[\w.-]+>|\d+\$)?[-+0]?\d*(?:\.\d+)?[sdfiu]|(?<![\p{L}\p{N}\p{M}_:/]):[a-zA-Z_]\w*/gu
+    /%%|(?<!\{)\{\}(?!\})|\{\{\s*[\p{L}\p{N}_][\p{L}\p{N}\p{M}_.-]*\s*\}\}|\{\{(?=\{)|\{\{?[a-zA-Z_]\w*:[+-]?\d*[,_]?(?:\.\d+)?[dfeEgG%]\}|[$%]?\{\s*[\p{L}\p{N}_][\p{L}\p{N}\p{M}_.-]*\s*\}|%\[[1-9]\d*\][sdf]|%(?:\([\w.-]+\)|<[\w.-]+>|\d+\$)?[-+0]?\d*(?:\.\d+)?[sdfiu]|(?<![\p{L}\p{N}\p{M}_:/]):[a-zA-Z_]\w*/gu
   // A flat ICU plural uses one argument, regardless of the number of branches.
   // Leave nested messages, quoting, offsets and mixed interpolation for review.
   function simplePlurals(text) {
@@ -65,7 +67,7 @@ function compareDictionaries(source, translation) {
     const normalized = simplePlurals(text)
     if (normalized === null) return 'manual:' + text
     for (const [raw] of normalized.matchAll(token)) {
-      if (raw === '%%') continue
+      if (raw === '%%' || (raw.startsWith('{{') && !raw.endsWith('}}'))) continue
       const indexed = /^%\[(\d+)\]/.exec(raw)
       if (indexed) {
         tokens.push(raw)

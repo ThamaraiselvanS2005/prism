@@ -8,6 +8,12 @@ node scripts/check-translations.mjs examples/en.json examples/de.json
 
 **The example deliberately exits 1.** Six source strings produce three findings. The empty checkout label blocks the build. The changed name placeholder and identical save phrase need review. In a copy of the German file, set checkout to "Weiter zur Kasse", guest to "Hallo {{name}}" and save to "Änderungen speichern". Rerun with your copy as the second argument and expect zero findings.
 
+## Python numeric fields
+
+Prism compares simple named fields such as `{amount:,.2f}` and `{count:04d}`. It checks the name, format and number of occurrences. Named fields can move within the translation. Doubled braces in `{{amount:,.2f}}` represent literal text.
+
+This check covers ASCII identifiers with an optional sign, width, comma or underscore grouping and precision, followed by `d`, `f`, `e`, `E`, `g`, `G` or `%`. Review nested format expressions such as `{amount:{precision}f}` manually.
+
 ## Use with your app
 
 Run `node scripts/check-translations.mjs path/to/en.json path/to/de.json`. The first file defines expected structure. Both must be UTF-8 JSON objects, at most 1 MiB each. Duplicate keys, oversized files, invalid input and unreadable files exit 2 and write an error to stderr. Use repository-owned regular files.
