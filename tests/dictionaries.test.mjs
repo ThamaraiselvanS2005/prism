@@ -130,6 +130,31 @@ test('flat plurals count once and ambiguous ICU messages stay visible for review
   for (const [a, b, expected] of samples)
     assert.equal(compare({ msg: a }, { msg: b }).items.length, expected, a)
 })
+test('nested ICU plurals keep surrounding selectors under review', () => {
+  const nested = '{role, select, other {Cart: {n, plural, other {# items}} today}}'
+  const spaced = '{ role , select , other { Cart: { n , plural , other {# items} } today } }'
+  const renamed = '{audience, select, other {Cart: {n, plural, other {# items}} today}}'
+  const flat = '{n, plural, other {# items}}'
+  const adjacent = '{n, plural, other {# items}}{m, plural, other {# saved}}'
+  for (const [source, translation] of [
+    [nested, '{n}'],
+    ['{n}', nested],
+    [spaced, '{n}'],
+    ['{n}', spaced],
+    [nested, renamed],
+    [renamed, nested],
+  ]) {
+    const result = compare({ msg: source }, { msg: translation })
+    assert.equal(result.items.length, 1, source + ' -> ' + translation)
+    assert.equal(result.items[0].reason, 'Review placeholder differences')
+  }
+  for (const [source, translation] of [
+    [flat, '{n}'],
+    ['{n}', flat],
+    [adjacent, '{m} {n}'],
+  ])
+    assert.equal(compare({ msg: source }, { msg: translation }).items.length, 0, source + ' -> ' + translation)
+})
 test('plural branches and i18next suffixes remain manual review candidates', () => {
   const r = compare(
     { things: { one: 'One', other: 'Many' }, qty_one: 'One', qty_other: 'Many' },
