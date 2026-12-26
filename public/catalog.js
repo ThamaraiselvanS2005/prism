@@ -43,7 +43,16 @@ function compareDictionaries(source, translation) {
     const end = /\s*\}/y
     let result = '', start = 0
     for (const match of text.matchAll(header)) {
-      if (/['{$%\\]/.test(text[match.index - 1] || '')) return null
+      // Earlier flat plurals are already balanced. Check only the text since the last one.
+      let depth = 0
+      for (let i = start; i < match.index; i++) {
+        if (text[i] === '{') depth++
+        else if (text[i] === '}') {
+          if (!depth) return null
+          depth--
+        }
+      }
+      if (depth || /['{$%\\]/.test(text[match.index - 1] || '')) return null
       const seen = new Set()
       let pos = match.index + match[0].length
       while (true) {
