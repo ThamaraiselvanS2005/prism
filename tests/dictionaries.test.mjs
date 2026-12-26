@@ -84,6 +84,23 @@ test('interpolation uses style, multiplicity and variable names without requirin
       a,
     )
 })
+test('Python named numeric fields preserve names, format and multiplicity', () => {
+  const samples = [
+    ['Total {amount:,.2f}', 'Montant total', true],
+    ['{amount:,.2f}', '{total:,.2f}', true],
+    ['{count:04d} of {count:04d}', '{count:04d} articles', true],
+    ['{amount:,.2f} for {count:d}', '{count:d} pour {amount:,.2f}', false],
+    ['{amount:.2f}', '{amount:.3f}', true],
+    ['{{amount:,.2f}}', 'Literal', false],
+    ['{{{amount:,.2f}}}', 'Literal', true],
+    ['Price {amount:.2f}', 'Prix {{amount:.2f}}', true],
+    ['{amount:{precision}f}', '{precision}', false],
+  ]
+  for (const [source, translation, expected] of samples) {
+    const result = compare({ msg: source }, { msg: translation })
+    assert.equal(result.items.some((i) => i.reason === 'Review placeholder differences'), expected, source)
+  }
+})
 const cart = '{count, plural, one {# item} other {# items}} for {name}'
 for (const [translation, reviews] of [
   ['{name} için {count} ürün', 0],
