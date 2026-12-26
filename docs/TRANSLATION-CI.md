@@ -20,9 +20,17 @@ Run `node scripts/check-translations.mjs path/to/en.json path/to/de.json`. The f
 
 | Exit | Meaning |
 | --- | --- |
-| 0 | No blocking differences. Inspect the review count. |
+| 0 | No blocking differences under the selected policy, or a completed comparison with `--report-only`. |
 | 1 | Missing, extra, empty or mistyped entries, or any finding in strict mode. |
 | 2 | The comparison did not complete. Check syntax, limits and paths. |
+
+For a trial run, add `--report-only` to the CLI command. A completed comparison exits 0 even when the report includes blocking findings. Invalid arguments, missing files and malformed dictionaries still exit 2.
+
+```sh
+node scripts/check-translations.mjs examples/en.json examples/de.json --report-only
+```
+
+The example still reports one blocking finding and two reviews. With `--strict` or `--fail-placeholders`, the same rules determine the blocking count. With `--baseline`, inspect `newBlocking` for new gaps. The flag changes only the exit code for a completed comparison.
 
 Use `--fail-placeholders` to block placeholder differences without blocking other review findings. For example, deleting an anonymous `{}` from a message now triggers review, while doubled braces `{{}}` are treated as literal. Counts are compared. Prism cannot infer the intended meaning of two unnamed arguments or validate every formatting language. The review count includes review items promoted to blocking. With both flags, strict mode takes precedence.
 

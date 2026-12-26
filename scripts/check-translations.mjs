@@ -1,7 +1,7 @@
 import { open } from 'node:fs/promises'
 import catalog from '../public/catalog.js'
 
-const usage = 'Usage: node scripts/check-translations.mjs SOURCE.json TARGET.json [--baseline OLD_SOURCE.json OLD_TARGET.json] [--strict] [--fail-placeholders] [--keys]'
+const usage = 'Usage: node scripts/check-translations.mjs SOURCE.json TARGET.json [--baseline OLD_SOURCE.json OLD_TARGET.json] [--strict] [--fail-placeholders] [--keys] [--report-only]'
 const limit = 1024 * 1024
 async function load(path, side) {
   let file, raw
@@ -41,7 +41,7 @@ async function run(args) {
     baseline = [oldSource, oldTarget]
   }
   if (!target || source.startsWith('--') || target.startsWith('--') ||
-      flags.some(f => !['--strict', '--fail-placeholders', '--keys'].includes(f))) throw Error(usage)
+      flags.some(f => !['--strict', '--fail-placeholders', '--keys', '--report-only'].includes(f))) throw Error(usage)
   const { items, total } = catalog.compareDictionaries(
     await load(source, 'source'), await load(target, 'translation'))
   const reasons = {}
@@ -66,6 +66,7 @@ async function run(args) {
   if (flags.includes('--keys')) result.items = items
   // Keep untrusted keys out of CI command syntax, even with --keys.
   console.log(JSON.stringify(result).replaceAll('::', '\\u003a\\u003a').replaceAll('##', '\\u0023\\u0023'))
+  if (flags.includes('--report-only')) return 0
   return (result.newBlocking ?? result.blocking) ? 1 : 0
 }
 
