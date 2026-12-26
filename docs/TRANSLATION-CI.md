@@ -20,6 +20,8 @@ Run `node scripts/check-translations.mjs path/to/en.json path/to/de.json`. The f
 
 Use `--fail-placeholders` to block placeholder differences without blocking other review findings. For example, deleting an anonymous `{}` from a message now triggers review, while doubled braces `{{}}` are treated as literal. Counts are compared. Prism cannot infer the intended meaning of two unnamed arguments or validate every formatting language. The review count includes review items promoted to blocking. With both flags, strict mode takes precedence.
 
+Ruby-style named fields such as `%<item>s` and `%<amount>.2f` can change order. Prism checks each occurrence, including the format, so translating `%<amount>s + %<amount>s` as `%<amount>s` needs review. Names can contain ASCII letters, digits, underscores, dots and hyphens. The supported conversions are `s`, `d`, `f`, `i` and `u`, with an optional `-`, `+` or `0` flag, numeric width and precision. In `%%<amount>s` the doubled percent sign makes the field literal.
+
 The JSON summary on stdout groups findings by reason. Add `--strict` to block on review findings, including placeholders, plural variants, identical phrases and possible raw keys. Locale-specific plurals and brands may be intentional. Review complex ICU messages and actual language quality manually. A clean check says nothing about rendered width.
 
 Use `--keys` only for local diagnosis. It adds key paths that can reveal private information. Neither mode emits the translated values. Keep dictionaries and reports out of public issue attachments.

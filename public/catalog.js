@@ -32,7 +32,7 @@ function compareDictionaries(source, translation) {
   // Only simple Go %[n]s, %[n]d and %[n]f are supported. In particular,
   // never equate a width after the index (%[1]05d) with ordinary %05d.
   const token =
-    /%%|(?<!\{)\{\}(?!\})|\{\{\s*[\p{L}\p{N}_][\p{L}\p{N}\p{M}_.-]*\s*\}\}|[$%]?\{\s*[\p{L}\p{N}_][\p{L}\p{N}\p{M}_.-]*\s*\}|%\[[1-9]\d*\][sdf]|%(?:\([\w.-]+\)|\d+\$)?[-+0]?\d*(?:\.\d+)?[sdfiu]|(?<![\p{L}\p{N}\p{M}_:/]):[a-zA-Z_]\w*/gu
+    /%%|(?<!\{)\{\}(?!\})|\{\{\s*[\p{L}\p{N}_][\p{L}\p{N}\p{M}_.-]*\s*\}\}|[$%]?\{\s*[\p{L}\p{N}_][\p{L}\p{N}\p{M}_.-]*\s*\}|%\[[1-9]\d*\][sdf]|%(?:\([\w.-]+\)|<[\w.-]+>|\d+\$)?[-+0]?\d*(?:\.\d+)?[sdfiu]|(?<![\p{L}\p{N}\p{M}_:/]):[a-zA-Z_]\w*/gu
   // A flat ICU plural uses one argument, regardless of the number of branches.
   // Leave nested messages, quoting, offsets and mixed interpolation for review.
   function simplePlurals(text) {
