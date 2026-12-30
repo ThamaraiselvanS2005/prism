@@ -168,6 +168,22 @@ test('Apple %@ placeholders count as printf arguments', () => {
     assert.deepEqual(Array.from(items, (i) => i.reason), reasons, source + ' / ' + translation)
   }
 })
+test('printf size_t counts are compared with argument positions', () => {
+  const samples = [
+    ['Download %zu bytes', 'Télécharger les octets', true],
+    ['Download %zu bytes', 'Télécharger %zu octets', false],
+    ['Download %zu bytes', 'Télécharger %u octets', true],
+    ['%zu of %zu', '%zu', true],
+    ['%s uses %zu bytes', '%2$zu octets utilisés par %1$s', false],
+    ['%s uses %zu bytes', '%1$zu octets utilisés par %2$s', true],
+    ['Type %%zu', 'Tapez', false],
+  ]
+  for (const [source, translation, expected] of samples) {
+    const { items } = compare({ msg: source }, { msg: translation })
+    const reasons = expected ? ['Review placeholder differences'] : []
+    assert.deepEqual(Array.from(items, (i) => i.reason), reasons, source + ' / ' + translation)
+  }
+})
 test('i18next unescaped variables preserve names, escaping and multiplicity', () => {
   const samples = [
     ['Hello {{- name}}', 'Bonjour', true],
