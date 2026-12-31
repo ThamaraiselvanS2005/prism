@@ -453,6 +453,8 @@
           // shortcut after a label (Shortcut:Ctrl+T, 快捷鍵:Ctrl+T) is not a placeholder.
           // Keep syntax and multiplicity. Named variables can move between languages.
           // Compare ordinary printf and Apple conversions by 1-based argument position.
+          // Match standalone Qt fields after printf (%1d) and escaped percents (%%1).
+          // Keep the L marker and field number without advancing the printf index.
           // Go's %[n] also sets the next implicit index to n + 1.
           // Only simple Go %[n]s, %[n]d and %[n]f are supported. In particular,
           // never equate a width after the index (%[1]05d) with ordinary %05d.
@@ -460,7 +462,7 @@
           // .NET indexed numeric fields support N and C with optional precision.
           // Consume doubled opening braces first so {{{amount:.2f}}} still counts once.
           const token =
-            /%%|\$[A-Za-z0-9_@]+\$|(?<!\{)\{\}(?!\})|\{\{\s*(?:-\s*)?[\p{L}\p{N}_][\p{L}\p{N}\p{M}_.-]*(?:\s*,\s*number)?\s*\}\}|\{\{(?=\{)|\{\{?[a-zA-Z_]\w*:[+-]?\d*[,_]?(?:\.\d+)?[dfeEgG%]\}|\{\{?\d+:[NnCc]\d*\}|(?<!['{$%\\])\{\s*[\p{L}\p{N}_][\p{L}\p{N}\p{M}_.-]*\s*,\s*(?:date|time)\s*,\s*short\s*\}(?!\})|[$%]?\{\s*[\p{L}\p{N}_][\p{L}\p{N}\p{M}_.-]*\s*\}|%\[[1-9]\d*\][sdf]|%(?:\([\w.-]+\)|<[\w.-]+>|\d+\$)?[-+0]?\d*(?:\.\d+)?(?:lld|zu|[sdfiuxX])|%(?:[1-9]\d*\$)?@|(?<![\p{L}\p{N}\p{M}_:/]):[a-zA-Z_]\w*/gu
+            /%%|\$[A-Za-z0-9_@]+\$|(?<!\{)\{\}(?!\})|\{\{\s*(?:-\s*)?[\p{L}\p{N}_][\p{L}\p{N}\p{M}_.-]*(?:\s*,\s*number)?\s*\}\}|\{\{(?=\{)|\{\{?[a-zA-Z_]\w*:[+-]?\d*[,_]?(?:\.\d+)?[dfeEgG%]\}|\{\{?\d+:[NnCc]\d*\}|(?<!['{$%\\])\{\s*[\p{L}\p{N}_][\p{L}\p{N}\p{M}_.-]*\s*,\s*(?:date|time)\s*,\s*short\s*\}(?!\})|[$%]?\{\s*[\p{L}\p{N}_][\p{L}\p{N}\p{M}_.-]*\s*\}|%\[[1-9]\d*\][sdf]|%(?:\([\w.-]+\)|<[\w.-]+>|\d+\$)?[-+0]?\d*(?:\.\d+)?(?:lld|zu|[sdfiuxX])|%(?:[1-9]\d*\$)?@|(?<![\p{L}\p{N}\p{M}_/=?&#])%L?[1-9]\d?(?![\p{L}\p{N}\p{M}_$/]|[.,]\d)|(?<![\p{L}\p{N}\p{M}_:/]):[a-zA-Z_]\w*/gu
           // A flat ICU plural uses one argument, regardless of the number of branches.
           // For simple named fields keep a separate signature for each selector.
           // Deeper nesting, quoting, offsets and mixed interpolation need manual review.

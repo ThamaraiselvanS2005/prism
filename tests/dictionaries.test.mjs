@@ -157,6 +157,44 @@ test('printf positions preserve argument types, formats and multiplicity across 
     }
   }
 })
+test('Qt fields keep their number, locale marker and count without taking printf positions', () => {
+  const samples = [
+    ['Train %1', 'Zug', true],
+    ['Fare %L1', 'Tarif', true],
+    ['Train %1 at %2', 'Um %2 kommt Zug %1', false],
+    ['Train %1 at %2', 'Um %1 kommt Zug %1', true],
+    ['%1 and %1', 'Nur %1', true],
+    ['Fare %L1', 'Preis %1', true],
+    ['Fare %L1', 'Preis %L1', false],
+    ['Seat (%2).', 'Sitzplatz', true],
+    ['Ticket %99!', 'Fahrschein!', true],
+    ['Fare %L12', 'Preis %L2', true],
+    ['Extent %0 %01 %100 %L100', 'Grenzen', false],
+    ['%1.2f', '%1$1.2f', false],
+    ['%1$@', '%@', false],
+    ['%% %s %02d', '%2$02d %% %1$s', false],
+    ['%L1, %2', '%2, %L1', false],
+    ['Progress %1%', 'Fortschritt', true],
+    ['%s has %d', '%2$d für %1$s', false],
+    ['%1$s', 'Text', true],
+    ['%1d', '%1$1d', false],
+    ['%02d', '%1$02d', false],
+    ['%%1 and %%L1', 'Text', false],
+    ['Save 20% now', 'Jetzt sparen', false],
+    ['/a%20b', '/x', false],
+    ['/path/%20', '/chemin/', false],
+    ['Index %12th', 'Index', false],
+    ['Rate %1.25', 'Rate', false],
+    ['%s %1 %d', '%2$d %1 %1$s', false],
+  ]
+  for (const [a, b, expected] of samples) {
+    for (const [source, translation] of [[a, b], [b, a]]) {
+      const { items } = compare({ msg: source }, { msg: translation })
+      const reasons = expected ? ['Review placeholder differences'] : []
+      assert.deepEqual(Array.from(items, (i) => i.reason), reasons, source + ' / ' + translation)
+    }
+  }
+})
 test('Apple %@ placeholders count as printf arguments', () => {
   const samples = [
     ['Downloaded %lld bytes', 'Téléchargé', true],

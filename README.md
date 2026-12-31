@@ -156,6 +156,10 @@ In browser-extension message strings, `$KEY$` and `$key$` name the same field. F
 
 For printf placeholders, Prism compares the argument position and format. A translation can reorder `%s has %d` as `%2$d für %1$s` because the name is still argument 1 and the number is argument 2.
 
+For [Qt arguments](https://doc.qt.io/qt-6.8/qstring.html#arg) in JSON strings, Prism checks standalone `%1` to `%99` and `%L1` to `%L99`. Fields can move. Dropping a repeat or changing `%L1` to `%1` prompts review because the `L` requests localized number formatting.
+
+Prism reads `%1d` as printf and skips `%%` first. Check fields joined to words or URL fragments manually. A leading percentage such as `%20` can look exactly like a Qt field without locale or format information.
+
 [First scan](START-HERE.md) · [Manual accessibility and phone checks](docs/MANUAL-CHECKS.md) · [Maintenance](docs/MAINTENANCE.md) · [MIT license](LICENSE)
 
 ![Accessibility evidence for a checkout input](docs/accessibility.png)
