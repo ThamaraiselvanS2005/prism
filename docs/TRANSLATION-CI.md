@@ -22,6 +22,12 @@ This check covers ASCII identifiers with an optional sign, width, comma or under
 
 Prism checks indexed number and currency fields such as `{0:N2}` and `{1:C}`. They can move in a translation, but dropping a field or changing its index, format or precision triggers a review. Doubled braces in `{{0:N2}}` mark literal text. Check alignment and custom formats manually.
 
+## printf positional fields
+
+Numbered printf fields such as `%1$s` and `%2$s` name their argument, so a translation may use them in a different order. For example, `Chat: %1$s, alerts: %2$s` can become `Alertes : %2$s, discussion : %1$s` with no finding, because both arguments are still used once.
+
+Watch the extra percent sign. In `%%1$s`, the `%%` is a literal percent sign, so the text reads `%1$s` on screen and the first argument is never used. Prism reports that as one placeholder review. On its own the review does not block: the default command still exits 0. Add `--fail-placeholders` when a dropped or changed placeholder should fail the build; the same comparison then reports one blocking finding and exits 1. That is the safer setting for CI, where nobody may read a review that passed.
+
 ## Use with your app
 
 Run `node scripts/check-translations.mjs path/to/en.json path/to/de.json`. The first file defines expected structure. Both must be UTF-8 JSON objects, at most 1 MiB each. Duplicate keys, oversized files, invalid input and unreadable files exit 2 and write an error to stderr. Use repository-owned regular files.
