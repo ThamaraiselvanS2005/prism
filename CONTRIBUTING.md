@@ -8,7 +8,7 @@
 | --- | --- | --- |
 | Tamil | [Review the checkout wording](https://github.com/ThamaraiselvanS2005/prism/issues/3) | Explain what you expect after pressing the button. A comment is enough. |
 | Screen readers | [Follow the sample results](https://github.com/ThamaraiselvanS2005/prism/issues/23) | A repeatable manual check and what you heard. Use the online demo. |
-| Node.js and JSON | [Check a baseline that misses a second lost field](https://github.com/ThamaraiselvanS2005/prism/issues/96) | Try the three files and document when to run a full comparison. No parser change required. |
+| Node.js and JSON | [Practice comparing a baseline](https://github.com/ThamaraiselvanS2005/prism/pull/98) | Try the three files in this worked example. Why does only the full comparison fail? For an open investigation, see [missing plural families](https://github.com/ThamaraiselvanS2005/prism/issues/82). |
 | ICU dates | [Catch a missing shipping date](https://github.com/ThamaraiselvanS2005/prism/issues/94) | Compare `short` and `medium` with the same two JSON files. Run `node --test --test-name-pattern='simple ICU short' tests/dictionaries.test.mjs` on Node.js 22+ without installing packages. |
 | JavaScript | [Investigate missing plural messages](https://github.com/ThamaraiselvanS2005/prism/issues/82) | Compare a missing message family with a single missing form. Share a proposal before changing how the CLI reports it. |
 | Qt translations | [Investigate lost train numbers and fares](https://github.com/ThamaraiselvanS2005/prism/issues/78) | Check when a numbered field can be distinguished from printf or a literal percentage. |
